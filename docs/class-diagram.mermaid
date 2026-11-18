@@ -1,0 +1,140 @@
+classDiagram
+    class Entity {
+        <<abstract>>
+        +Guid Id
+        +DateTime CreatedAtUtc
+    }
+    class Organisation
+    class User
+    class Role
+    class Permission
+    class CrisisEvent
+    class OperationalArea
+    class AssistanceRequest {
+        +RequestStatus Status
+        +UrgencyLevel DeclaredUrgency
+        +UrgencyLevel FinalUrgency
+        +ChangeStatus(to, byUserId)
+        +MarkDuplicateOf(originalId, byUserId)
+    }
+    class RequestHistory
+    class AiRecommendation {
+        +RecommendationKind Kind
+        +decimal Confidence
+        +string Rationale
+        +bool IsFallback
+    }
+    class HumanDecision {
+        +DecisionAction Action
+        +string Reason
+    }
+    class Shelter {
+        +int Capacity
+        +int Occupancy
+        +TryAllocate(people) bool
+        +Release(people)
+    }
+    class ShelterAllocation
+    class ResourceType
+    class ResourceInventory {
+        +int QuantityOnHand
+        +int QuantityReserved
+        +TryReserve(quantity) bool
+        +ConfirmDispatch(quantity)
+    }
+    class ResourceAllocation {
+        +AllocationStatus Status
+    }
+    class Notification {
+        +string DedupKey
+        +NotificationStatus Status
+    }
+    class OutboxMessage {
+        +string Type
+        +DateTime NextAttemptAtUtc
+    }
+    class AuditEvent {
+        +string Action
+        +string EntityType
+    }
+
+    class IRepository {
+        <<interface>>
+        +GetByIdAsync(id)
+        +ListAsync(filter)
+        +AddAsync(entity)
+    }
+    class EfRepository
+    class IUnitOfWork {
+        <<interface>>
+        +SaveChangesAsync()
+        +ExecuteInTransactionAsync(work)
+    }
+    class UnitOfWork
+    class IAiRecommendationProvider {
+        <<interface>>
+        +AssessAsync(input) AiAssessment
+    }
+    class RuleBasedAiProvider
+    class ExternalAiProvider
+    class ResilientAiProvider
+    class IAllocationStrategy {
+        <<interface>>
+        +Propose(context) AllocationProposal
+    }
+    class MultiConstraintAllocation
+    class NearestFirstAllocation
+    class INotificationChannel {
+        <<interface>>
+        +SendAsync(recipient, subject, body)
+    }
+    class EmailChannel
+    class SmsChannel
+    class NotificationChannelFactory {
+        +Create(channel) INotificationChannel
+    }
+    class OutboxProcessor {
+        <<BackgroundService>>
+    }
+
+    Entity <|-- AssistanceRequest
+    Entity <|-- AiRecommendation
+    Entity <|-- Shelter
+    Entity <|-- ResourceInventory
+    Entity <|-- Notification
+
+    Organisation "1" --> "*" User : employs
+    User "*" --> "*" Role : has
+    Role "*" --> "*" Permission : grants
+    CrisisEvent "1" --> "*" OperationalArea : covers
+    CrisisEvent "1" --> "*" AssistanceRequest : groups
+    User "1" --> "*" AssistanceRequest : submits
+    AssistanceRequest "1" --> "*" RequestHistory : records
+    AssistanceRequest "1" --> "*" AiRecommendation : receives
+    AiRecommendation "1" --> "*" HumanDecision : decided by
+    User "1" --> "*" HumanDecision : makes
+    AssistanceRequest "1" --> "*" ShelterAllocation : placed in
+    Shelter "1" --> "*" ShelterAllocation : houses
+    AssistanceRequest "1" --> "*" ResourceAllocation : served by
+    ResourceInventory "1" --> "*" ResourceAllocation : supplies
+    ResourceType "1" --> "*" ResourceInventory : stocked as
+    Organisation "1" --> "*" Shelter : runs
+    Organisation "1" --> "*" ResourceInventory : holds
+
+    IRepository <|.. EfRepository
+    IUnitOfWork <|.. UnitOfWork
+    IAiRecommendationProvider <|.. RuleBasedAiProvider
+    IAiRecommendationProvider <|.. ExternalAiProvider
+    IAiRecommendationProvider <|.. ResilientAiProvider
+    ResilientAiProvider o-- ExternalAiProvider : tries first
+    ResilientAiProvider o-- RuleBasedAiProvider : falls back to
+    IAllocationStrategy <|.. MultiConstraintAllocation
+    IAllocationStrategy <|.. NearestFirstAllocation
+    INotificationChannel <|.. EmailChannel
+    INotificationChannel <|.. SmsChannel
+    NotificationChannelFactory ..> INotificationChannel : creates
+    OutboxProcessor ..> OutboxMessage : polls
+    OutboxProcessor ..> Notification : creates and sends
+
+    note for Entity "Base class of all entities except join tables and AuditEvent"
+    note for ResilientAiProvider "Decorator: timeout and retry, then rule-based fallback"

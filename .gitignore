@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Node / React client
+node_modules/
+dist/
+.env
+.env.local
+
+# Local-only config and certificates
+appsettings.Local.json
+*.pfx
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

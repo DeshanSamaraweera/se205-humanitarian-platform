@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor Citizen
+    actor Coordinator
+    participant API as ASP.NET Web API
+    participant DB as SQL Server
+    participant Worker as Outbox worker
+    participant AI as AI provider
+    participant Rules as Rule-based fallback
+    participant Mail as Email channel
+
+    Citizen->>API: POST /api/requests (description, location)
+    API->>DB: one transaction: save request and outbox message RequestSubmitted
+    API-->>Citizen: 202 Accepted with request id
+
+    Worker->>DB: poll unprocessed outbox messages
+    Worker->>AI: classify, score urgency, find duplicates (timeout and retry)
+    alt AI answers in time
+        AI-->>Worker: assessment
+    else AI unavailable or too slow
+        Worker->>Rules: assess with rules
+        Rules-->>Worker: assessment marked IsFallback
+    end
+    Worker->>DB: save AiRecommendation, request becomes AwaitingReview
+
+    Coordinator->>API: GET recommendations for the request
+    Coordinator->>API: POST decision (approve, modify, reject or defer)
+    API->>DB: one transaction: HumanDecision, status change and AuditEvent
+
+    Coordinator->>API: POST allocation
+    API->>DB: reserve stock or shelter space (row version check, shortage returns a shortfall)
+    API->>DB: one transaction: allocation, Notification with unique DedupKey, outbox message
+    Worker->>Mail: send email (skipped if this DedupKey was already sent)
+    Mail-->>Citizen: your request has been assigned
+    Worker->>DB: mark notification Sent
