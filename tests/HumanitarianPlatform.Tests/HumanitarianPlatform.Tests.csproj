@@ -13,5 +13,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\HumanitarianPlatform.Domain\HumanitarianPlatform.Domain.csproj" />
+    <ProjectReference Include="..\..\src\HumanitarianPlatform.Application\HumanitarianPlatform.Application.csproj" />
+    <ProjectReference Include="..\..\src\HumanitarianPlatform.Infrastructure\HumanitarianPlatform.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\HumanitarianPlatform.Api\HumanitarianPlatform.Api.csproj" />
   </ItemGroup>
 </Project>
