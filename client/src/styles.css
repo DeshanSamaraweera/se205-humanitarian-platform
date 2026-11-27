@@ -1,0 +1,409 @@
+/* Aid Coordination: calm, high-contrast, legible under stress.
+   Type: Atkinson Hyperlegible (designed for low-vision readers), falling back to the system font. */
+
+:root {
+  --ground: #f1f5f8;
+  --panel: #ffffff;
+  --ink: #12263a;
+  --ink-soft: #4a5b6c;
+  --line: #c9d4dd;
+  --relief: #0a5ca8;
+  --relief-dark: #084a87;
+  --alert: #b42318;
+  --alert-bg: #fdecea;
+  --ok: #1b6b4a;
+  --ok-bg: #e6f4ed;
+  --radius-control: 4px;
+  --font: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 106.25%; /* 17px base: larger than usual on purpose */
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+p {
+  max-width: 68ch;
+}
+
+a {
+  color: var(--relief);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--relief);
+  outline-offset: 2px;
+}
+
+.stack > * + * {
+  margin-top: 1.25rem;
+}
+
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--panel);
+  border: 2px solid var(--relief);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* ---------- signed-in layout ---------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem 1rem;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.nav-list {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-left: 4px solid transparent;
+}
+
+.nav-link:hover {
+  background: var(--ground);
+}
+
+.nav-link.active {
+  font-weight: 700;
+  background: var(--ground);
+  border-left-color: var(--relief);
+}
+
+.account {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.account-name {
+  font-weight: 700;
+}
+
+.account-role {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.account .button {
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+
+main {
+  width: 100%;
+  max-width: 72rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.page-header {
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.page-header p {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.plain-list {
+  display: grid;
+  gap: 0.25rem;
+  padding-left: 1.25rem;
+}
+
+/* ---------- sign in and register ---------- */
+
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+  align-items: center;
+  max-width: 64rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.auth-intro {
+  padding: 2rem 3rem 2rem 0;
+}
+
+.brand-large {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.auth-intro p + p {
+  margin-top: 1rem;
+  font-size: 1.15rem;
+}
+
+.auth-panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 2rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.auth-panel h1 {
+  font-size: 1.5rem;
+}
+
+.auth-alt {
+  color: var(--ink-soft);
+}
+
+.demo {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- forms and buttons ---------- */
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-weight: 700;
+}
+
+.field input,
+.field select,
+.demo select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+  font: inherit;
+  background: var(--panel);
+  border: 2px solid var(--ink-soft);
+  border-radius: var(--radius-control);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--alert);
+}
+
+.field-hint {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.field-error {
+  color: var(--alert);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  background: var(--relief);
+  border: 2px solid var(--relief);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--relief-dark);
+  border-color: var(--relief-dark);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button-quiet {
+  color: var(--relief);
+  background: transparent;
+}
+
+.button-quiet:hover {
+  color: #fff;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  background: var(--ground);
+  border-left: 4px solid var(--ink-soft);
+}
+
+.notice-error {
+  background: var(--alert-bg);
+  border-left-color: var(--alert);
+}
+
+.notice-ok {
+  background: var(--ok-bg);
+  border-left-color: var(--ok);
+}
+
+/* ---------- audit log ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+}
+
+.filters .field {
+  min-width: 12rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+table {
+  width: 100%;
+  min-width: 46rem;
+  border-collapse: collapse;
+}
+
+caption {
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.625rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+}
+
+th {
+  background: var(--ground);
+}
+
+pre {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  background: var(--ground);
+}
+
+summary {
+  cursor: pointer;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 52rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    gap: 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .account {
+    margin-top: 0;
+  }
+
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .auth-intro {
+    padding: 1rem 0 1.5rem;
+  }
+
+  .auth-panel {
+    padding: 1.25rem;
+  }
+}

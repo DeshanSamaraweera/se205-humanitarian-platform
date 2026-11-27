@@ -7,7 +7,7 @@ Affected people submit requests for help. An AI service (with a rule-based fallb
 ## Prerequisites
 - .NET SDK 10 (the project targets `net10.0`, set once in `Directory.Build.props`)
 - SQL Server: LocalDB (installed with Visual Studio), Express, or Docker
-- Node 22 or newer for the client (later)
+- Node 22 or newer for the client
 
 ## Run
 ```bash
@@ -27,6 +27,14 @@ dotnet test
 The connection string in `src/HumanitarianPlatform.Api/appsettings.json` points at LocalDB (`(localdb)\MSSQLLocalDB`). For Docker or SQL authentication use, for example, `Server=localhost,1433;Database=HumanitarianPlatform;User Id=sa;Password=<your password>;TrustServerCertificate=True`.
 
 The launch profile sets the Development environment. On first start in Development the API seeds roles, permissions, demo accounts and sample shelters and stock (nothing is added twice). The development JWT key lives in `appsettings.Development.json` so the project runs after cloning; any real deployment must set `Jwt:Key` through user-secrets or an environment variable.
+
+## Run the client
+```bash
+cd client
+npm install
+npm run dev      # http://localhost:5173, the API must be running on http://localhost:5080
+```
+Set `VITE_API_URL` in `client/.env.local` if the API runs somewhere else (see `client/.env.example`). In development the sign-in page has a drop-down that fills in a demo account.
 
 ## Test credentials (Development only)
 Password for every demo account: `Demo@2026!`
@@ -63,7 +71,7 @@ src/HumanitarianPlatform.Application     use cases (auth, audit) and interfaces:
 src/HumanitarianPlatform.Infrastructure  EF Core, repositories, password hashing, audit, seeding (later: AI, email, map, outbox worker)
 src/HumanitarianPlatform.Api             controllers, JWT, RBAC policies, rate limiting, Swagger, error handling
 tests/HumanitarianPlatform.Tests         xUnit tests
-client/                                  React app (later)
+client/                                  React client: sign-in, role-based menu, audit log
 db/                                      schema.sql generated from migrations
 docs/                                    architecture decisions and UML diagrams
 ```
@@ -74,6 +82,7 @@ docs/                                    architecture decisions and UML diagrams
 - Commit under your own name and email (`git config user.name` and `user.email`).
 
 ## Known limitations
+- The client keeps the access token in `sessionStorage` (cleared when the tab closes); an httpOnly cookie would be safer against XSS.
 - Access tokens last 60 minutes and there are no refresh tokens; a removed permission applies when the token expires.
 - No account lockout yet; login and registration are limited to 10 attempts per minute per address instead.
 - Demo coordinates for the sample shelters and stock are placeholders (`DbSeeder`); set them to your demo area.
