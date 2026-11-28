@@ -22,10 +22,13 @@ public class AssistanceRequest : Entity
     protected AssistanceRequest() { }
 
     public AssistanceRequest(Guid crisisEventId, Guid requesterUserId, RequestCategory category,
-        UrgencyLevel declaredUrgency, string description, double? latitude, double? longitude, string? addressText)
+        UrgencyLevel declaredUrgency, string description, double? latitude, double? longitude, string? addressText,
+        int peopleAffected = 1)
     {
         if (string.IsNullOrWhiteSpace(description))
             throw new DomainException("A description is required.");
+        if (peopleAffected < 1 || peopleAffected > 10000)
+            throw new DomainException("People affected must be between 1 and 10,000.");
 
         CrisisEventId = crisisEventId;
         RequesterUserId = requesterUserId;
@@ -35,6 +38,7 @@ public class AssistanceRequest : Entity
         Latitude = latitude;
         Longitude = longitude;
         AddressText = addressText;
+        PeopleAffected = peopleAffected;
         Status = RequestStatus.Submitted;
         UpdatedAtUtc = CreatedAtUtc;
     }
@@ -50,6 +54,7 @@ public class AssistanceRequest : Entity
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public string? AddressText { get; set; }
+    public int PeopleAffected { get; private set; } = 1;
     public RequestStatus Status { get; private set; }
     public Guid? AssignedToUserId { get; private set; }
     public Guid? DuplicateOfRequestId { get; private set; }

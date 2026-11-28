@@ -11,7 +11,11 @@ public class InMemoryRepository<T> : IRepository<T> where T : class
 {
     public List<T> Items { get; } = new();
 
-    public virtual Task<T?> GetByIdAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
+    public virtual Task<T?> GetByIdAsync(Guid id, CancellationToken ct = default)
+    {
+        var idProperty = typeof(T).GetProperty("Id");
+        return Task.FromResult(Items.FirstOrDefault(item => idProperty is not null && Equals(idProperty.GetValue(item), id)));
+    }
 
     public virtual Task<IReadOnlyList<T>> ListAsync(Expression<Func<T, bool>>? filter = null, CancellationToken ct = default)
     {

@@ -1,4 +1,6 @@
+using System.Text.Json;
 using HumanitarianPlatform.Application.Abstractions;
+using HumanitarianPlatform.Application.Common;
 using HumanitarianPlatform.Domain;
 using HumanitarianPlatform.Domain.Security;
 using HumanitarianPlatform.Infrastructure.Persistence;
@@ -33,7 +35,11 @@ public class DbSeeder
     public async Task SeedAsync(bool includeDemoData, CancellationToken ct = default)
     {
         await SeedRolesAndPermissionsAsync(ct);
-        if (includeDemoData) await SeedDemoDataAsync(ct);
+        if (includeDemoData)
+        {
+            await SeedDemoDataAsync(ct);
+            await SeedSampleRequestsAsync(ct);
+        }
     }
 
     private async Task SeedRolesAndPermissionsAsync(CancellationToken ct)
@@ -136,5 +142,36 @@ public class DbSeeder
 
         await _db.SaveChangesAsync(ct);
         _logger.LogInformation("Seeded demo data. Sign in with any *@demo.local account, password {Password}", DemoPassword);
+    }
+
+    // A few requests so the review queue is not empty. The background worker assesses them after start-up.
+    private async Task SeedSampleRequestsAsync(CancellationToken ct)
+    {
+        if (await _db.AssistanceRequests.AnyAsync(ct)) return;
+
+        var requester = await _db.Users.FirstOrDefaultAsync(u => u.Email == "affected@demo.local", ct);
+        var crisis = await _db.CrisisEvents.FirstOrDefaultAsync(c => c.Name == "Demo flood response", ct);
+        if (requester is null || crisis is null) return;
+
+        var samples = new (RequestCategory Category, UrgencyLevel Urgency, string Text, int People, double DLat, double DLng)[]
+        {
+            (RequestCategory.Medicine, UrgencyLevel.Medium, "My grandfather needs insulin. We ran out yesterday and cannot reach the pharmacy.", 3, 0.004, 0.006),
+            (RequestCategory.Food, UrgencyLevel.High, "Eleven people are sheltering in our house and have had no food since yesterday morning. Two are small children.", 11, -0.012, 0.018),
+            (RequestCategory.Transport, UrgencyLevel.Critical, "An elderly neighbour is trapped on his roof and the water is still rising. We need a boat now.", 1, 0.027, -0.014),
+            (RequestCategory.Shelter, UrgencyLevel.Medium, "Our house is flooded. We need a dry place to stay for six people until the water goes down.", 6, 0.009, -0.022),
+            (RequestCategory.Medicine, UrgencyLevel.Medium, "Grandfather has no insulin, we ran out yesterday and the pharmacy is unreachable.", 3, 0.0045, 0.0062)
+        };
+
+        foreach (var sample in samples)
+        {
+            var request = new AssistanceRequest(crisis.Id, requester.Id, sample.Category, sample.Urgency, sample.Text,
+                CentreLatitude + sample.DLat, CentreLongitude + sample.DLng, null, sample.People);
+            _db.AssistanceRequests.Add(request);
+            _db.OutboxMessages.Add(new OutboxMessage(OutboxTypes.RequestSubmitted,
+                JsonSerializer.Serialize(new { requestId = request.Id })));
+        }
+
+        await _db.SaveChangesAsync(ct);
+        _logger.LogInformation("Seeded {Count} sample requests; they are assessed in the background.", samples.Length);
     }
 }

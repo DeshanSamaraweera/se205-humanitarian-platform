@@ -17,14 +17,14 @@ Short records for the report's architecture-selection and rationale sections. Ea
 **Trade-off.** Concurrency conflicts must be handled (retry or tell the user). JSON payloads cannot be queried without parsing.
 
 ## ADR-3: AI behind a Strategy, humans decide
-**Decision.** `IAiRecommendationProvider` has an external implementation and a rule-based one. A resilient decorator applies timeout and retry, then falls back to rules and marks the result `IsFallback`. Recommendations are stored and never applied directly. A `HumanDecision` (approve, modify, reject, defer) is required, with a reason for modify and reject. Critical-urgency decisions need the `ai.decide.critical` permission (Emergency Coordinator). Every decision is audited.
+**Decision.** `IAiRecommendationProvider` has two implementations: built-in rules (`RuleBasedAiProvider`, the default) and any OpenAI-compatible service (`ExternalAiProvider`). The external one runs behind the standard HTTP resilience handler (timeout, retries, circuit breaker), and `FallbackAiProvider` decorates it: if it fails for any reason the rules answer and the result is marked `IsFallback`. An assessment is stored as a recommendation and never applied directly. It may raise the declared urgency but never lower it. A person then approves, modifies, rejects (which declines the request) or defers; a reason is required to modify or reject. A request counts as critical if its declared, suggested or final urgency is Critical, and deciding on it needs `ai.decide.critical` (Emergency Coordinator). Possible duplicates are flagged with a similarity score and merged only by a person. Every decision is audited.
 
 **Why.** The platform must keep working when the AI is down, and a person stays accountable for life-affecting decisions.
 
 **Trade-off.** More moving parts and a slower path than auto-applying AI output. Privacy: send only the description text and coarse location to an external service, never names or contact details.
 
 ## ADR-4: Asynchronous work through a transactional outbox
-**Decision.** A business change and its `OutboxMessage` are saved in one transaction. A background worker processes messages (AI assessment, notifications) with exponential backoff. Handlers are idempotent and `Notification.DedupKey` has a unique index.
+**Decision.** A business change and its `OutboxMessage` are saved in one transaction. `OutboxProcessor`, a background worker, picks up due messages every two seconds and hands each to its `IOutboxMessageHandler`, with exponential backoff and at most 10 attempts. It marks a message processed before calling the handler, so the handler's single save commits the business change and the flag together; if the handler fails, nothing is saved and the message is retried. Handlers are idempotent, and `Notification.DedupKey` has a unique index.
 
 **Why.** The request API returns quickly, failures are retried, and nothing is lost between "saved" and "sent".
 
@@ -49,7 +49,7 @@ Short records for the report's architecture-selection and rationale sections. Ea
 | Unit of Work | `IUnitOfWork`, `UnitOfWork` | done |
 | Dependency Injection | `Program.cs`, `AddInfrastructure` | done |
 | State | `AssistanceRequest.ChangeStatus` transitions | done |
-| Strategy | `IAiRecommendationProvider`, `IAllocationStrategy` | interfaces done, implementations next |
-| Decorator | `ResilientAiProvider` | planned |
+| Strategy | `IAiRecommendationProvider` (rules, OpenAI-compatible), `IAllocationStrategy` | AI providers done, allocation next |
+| Decorator | `FallbackAiProvider` around the external AI provider | done |
 | Factory | `NotificationChannelFactory` | planned |
-| Observer / Pub-Sub | outbox plus `IEventHandler` | planned |
+| Observer / Pub-Sub | `OutboxProcessor` plus `IOutboxMessageHandler` | done |

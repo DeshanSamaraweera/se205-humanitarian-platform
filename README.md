@@ -2,7 +2,7 @@
 
 Affected people submit requests for help. An AI service (with a rule-based fallback) classifies and prioritises them, coordinators approve or override, resources and shelters are allocated, people are notified, and every step is audited.
 
-**Architecture:** modular monolith in four layers (Domain, Application, Infrastructure, Api), SQL Server through EF-Core, React client in `client/` (added later). AI assessment and notifications run asynchronously through a transactional outbox and a background worker. Details: `docs/architecture-decisions.md`, `docs/class-diagram.mermaid`, `docs/sequence-golden-workflow.mermaid`.
+**Architecture:** modular monolith in four layers (Domain, Application, Infrastructure, Api), SQL Server through EF Core, React client in `client/` (added later). AI assessment and notifications run asynchronously through a transactional outbox and a background worker. Details: `docs/architecture-decisions.md`, `docs/class-diagram.mermaid`, `docs/sequence-golden-workflow.mermaid`.
 
 ## Prerequisites
 - .NET SDK 10 (the project targets `net10.0`, set once in `Directory.Build.props`)
@@ -14,9 +14,11 @@ Affected people submit requests for help. An AI service (with a rule-based fallb
 dotnet restore
 dotnet tool install --global dotnet-ef --version 10.*     # once
 
-# create the database
-dotnet ef migrations add InitialCreate -p src/HumanitarianPlatform.Infrastructure -s src/HumanitarianPlatform.Api
+# create or update the database (the migrations are in the repository)
 dotnet ef database update -p src/HumanitarianPlatform.Infrastructure -s src/HumanitarianPlatform.Api
+
+# after changing an entity: add a migration, then update again
+dotnet ef migrations add <Name> -p src/HumanitarianPlatform.Infrastructure -s src/HumanitarianPlatform.Api
 
 # SQL script for submission
 dotnet ef migrations script -p src/HumanitarianPlatform.Infrastructure -s src/HumanitarianPlatform.Api -o db/schema.sql
@@ -35,6 +37,18 @@ npm install
 npm run dev      # http://localhost:5173, the API must be running on http://localhost:5080
 ```
 Set `VITE_API_URL` in `client/.env.local` if the API runs somewhere else (see `client/.env.example`). In development the sign-in page has a drop-down that fills in a demo account.
+
+## AI assessment
+When a request is submitted it is saved straight away. A background worker then assesses it: a suggested category and urgency, a confidence, a plain-language reason, and a flag for possible duplicates. The request goes into the review queue. Nothing is applied until a person approves, modifies, rejects or defers the assessment, and an assessment can raise the urgency the person declared but never lower it.
+
+By default the assessment uses built-in keyword rules, so the project runs without any account or key. To use an AI service instead (any OpenAI-compatible chat service), set these with user-secrets so the key never enters the repository:
+```bash
+dotnet user-secrets set "Ai:Provider" "OpenAiCompatible" --project src/HumanitarianPlatform.Api
+dotnet user-secrets set "Ai:BaseUrl" "https://api.openai.com/v1" --project src/HumanitarianPlatform.Api
+dotnet user-secrets set "Ai:Model" "<model name>" --project src/HumanitarianPlatform.Api
+dotnet user-secrets set "Ai:ApiKey" "<your key>" --project src/HumanitarianPlatform.Api
+```
+Only the request text and the declared category and urgency are sent: no names, contact details or exact location. Calls have a timeout, retries and a circuit breaker. If the service fails, the rules answer and the result is marked as a fallback.
 
 ## Test credentials (Development only)
 Password for every demo account: `Demo@2026!`
@@ -62,7 +76,19 @@ Password for every demo account: `Demo@2026!`
 | POST | `/api/auth/register` | anyone; creates an affected-person account |
 | GET | `/api/auth/me` | any signed-in user |
 | GET | `/api/audit` | `audit.read` (Emergency Coordinator, System Administrator) |
+| POST | `/api/requests` | `requests.create` (Affected Person) |
+| GET | `/api/requests/mine` | `requests.create` |
+| GET | `/api/requests/{id}` | the person who asked, or `requests.review` |
+| GET | `/api/requests/review-queue` | `requests.review`, most urgent first |
+| POST | `/api/recommendations/{id}/decision` | `ai.decide`; critical requests also need `ai.decide.critical` |
 | GET | `/api/health` | anyone |
+
+## Try the request workflow in Swagger
+1. Sign in as `affected@demo.local` and call **POST /api/requests** with `{"category":"Medicine","declaredUrgency":"Medium","description":"My mother needs her asthma inhaler and we cannot reach the pharmacy.","peopleAffected":2}`. The answer is 201 with the status `Submitted`.
+2. After a few seconds, **GET /api/requests/{id}** shows `AwaitingReview`: the background assessment has run.
+3. Sign in as `coordinator@demo.local` and call **GET /api/requests/review-queue**. Copy a `recommendationId`.
+4. Call **POST /api/recommendations/{id}/decision** with `{"action":"Approved"}`. The request becomes `Approved`. Try `{"action":"Modified","reason":"...","urgency":"High"}` too.
+5. Sign in as `casemanager@demo.local` and try to approve a Critical request: the answer is 403, because only the emergency coordinator holds `ai.decide.critical`.
 
 ## Layout
 ```
@@ -76,7 +102,7 @@ db/                                      schema.sql generated from migrations
 docs/                                    architecture decisions and UML diagrams
 ```
 
-## Git-workflow
+## Git workflow
 - `main` always builds and passes tests. Work on `feature/<area>-<short-name>`, open a pull request, merge after review.
 - Commit messages: imperative, prefixed `feat:`, `fix:`, `test:` or `docs:`.
 - Commit under your own name and email (`git config user.name` and `user.email`).

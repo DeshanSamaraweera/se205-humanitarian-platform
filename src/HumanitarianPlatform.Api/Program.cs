@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using HumanitarianPlatform.Api.Middleware;
 using HumanitarianPlatform.Api.Services;
@@ -21,7 +22,9 @@ builder.Services.AddInfrastructure(config);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
-builder.Services.AddControllers();
+// Enums travel as names ("Medicine", "Critical"), not numbers.
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // ---- Swagger / OpenAPI with JWT support ----
 builder.Services.AddEndpointsApiExplorer();

@@ -77,7 +77,7 @@ classDiagram
     }
     class RuleBasedAiProvider
     class ExternalAiProvider
-    class ResilientAiProvider
+    class FallbackAiProvider
     class IAllocationStrategy {
         <<interface>>
         +Propose(context) AllocationProposal
@@ -125,9 +125,9 @@ classDiagram
     IUnitOfWork <|.. UnitOfWork
     IAiRecommendationProvider <|.. RuleBasedAiProvider
     IAiRecommendationProvider <|.. ExternalAiProvider
-    IAiRecommendationProvider <|.. ResilientAiProvider
-    ResilientAiProvider o-- ExternalAiProvider : tries first
-    ResilientAiProvider o-- RuleBasedAiProvider : falls back to
+    IAiRecommendationProvider <|.. FallbackAiProvider
+    FallbackAiProvider o-- ExternalAiProvider : tries first
+    FallbackAiProvider o-- RuleBasedAiProvider : falls back to
     IAllocationStrategy <|.. MultiConstraintAllocation
     IAllocationStrategy <|.. NearestFirstAllocation
     INotificationChannel <|.. EmailChannel
@@ -137,4 +137,4 @@ classDiagram
     OutboxProcessor ..> Notification : creates and sends
 
     note for Entity "Base class of all entities except join tables and AuditEvent"
-    note for ResilientAiProvider "Decorator: timeout and retry, then rule-based fallback"
+    note for FallbackAiProvider "Decorator: timeout and retry, then rule-based fallback"

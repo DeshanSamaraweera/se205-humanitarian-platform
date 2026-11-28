@@ -2,18 +2,16 @@ using HumanitarianPlatform.Domain;
 
 namespace HumanitarianPlatform.Application.Abstractions;
 
-// ---------- Domain events (Observer / Pub-Sub via the transactional outbox) ----------
+// ---------- Outbox messages (Observer / Pub-Sub) ----------
 
-public interface IDomainEvent { }
-
-public record RequestSubmitted(Guid RequestId) : IDomainEvent;
-public record RecommendationDecided(Guid RecommendationId, Guid RequestId, DecisionAction Action) : IDomainEvent;
-public record RequestAssigned(Guid RequestId, Guid RequesterUserId) : IDomainEvent;
-
-/// <summary>Handlers must be idempotent: the outbox guarantees at-least-once delivery.</summary>
-public interface IEventHandler<in TEvent> where TEvent : IDomainEvent
+/// <summary>
+/// Handles one type of outbox message. The outbox delivers at least once, so handlers must be idempotent:
+/// handling the same message twice must not do the work twice.
+/// </summary>
+public interface IOutboxMessageHandler
 {
-    Task HandleAsync(TEvent @event, CancellationToken ct = default);
+    string MessageType { get; }
+    Task HandleAsync(string payloadJson, CancellationToken ct = default);
 }
 
 // ---------- Notification channels (Factory pattern) ----------
