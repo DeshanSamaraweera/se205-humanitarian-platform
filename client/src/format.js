@@ -25,3 +25,21 @@ export function prettyJson(text) {
     return text;
   }
 }
+
+// "Just now", "12 min", "5 h", "3 days"
+export function formatAge(value) {
+  const minutes = Math.max(0, Math.round((Date.now() - parseUtc(value).getTime()) / 60000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return `${hours} h`;
+  return `${Math.floor(hours / 24)} days`;
+}
+
+export function snippet(text, length = 120) {
+  return text.length > length ? `${text.slice(0, length).trimEnd()}…` : text;
+}
+
+export function percent(confidence) {
+  return `${Math.round(Number(confidence) * 100)}%`;
+}

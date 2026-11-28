@@ -69,6 +69,20 @@ public class RequestServiceTests
     }
 
     [Fact]
+    public async Task The_person_who_asked_does_not_see_internal_notes_but_a_reviewer_does()
+    {
+        var f = new RequestFlowFixture();
+        var request = f.AddRequest(RequestCategory.Food, UrgencyLevel.Low, "Four people need food.");
+        request.ChangeStatus(RequestStatus.AwaitingReview, SystemActor.Id, "Internal note");
+
+        var ownerView = await f.NewRequestService().GetAsync(request.Id);
+        var reviewerView = await f.NewRequestServiceAs(Guid.NewGuid(), Permissions.RequestsReview).GetAsync(request.Id);
+
+        Assert.All(ownerView.History, entry => Assert.Null(entry.Note));
+        Assert.Contains(reviewerView.History, entry => entry.Note == "Internal note");
+    }
+
+    [Fact]
     public async Task The_review_queue_needs_the_review_permission()
     {
         var f = new RequestFlowFixture();

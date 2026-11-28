@@ -1,5 +1,8 @@
 // The menu. An item with a `permission` is shown only to users who have that permission.
 export const NAV_ITEMS = [
   { to: "/", label: "Dashboard", end: true },
+  { to: "/help/new", label: "Ask for help", permission: "requests.create" },
+  { to: "/requests", label: "My requests", permission: "requests.create" },
+  { to: "/review", label: "Review queue", permission: "requests.review" },
   { to: "/audit", label: "Audit log", permission: "audit.read" }
 ];

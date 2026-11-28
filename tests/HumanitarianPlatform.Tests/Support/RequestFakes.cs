@@ -24,7 +24,8 @@ public class FakeRequestQueries : IRequestQueries
             ? null
             : new RequestDetailDto(r.Id, r.RequesterUserId, r.Category, r.DeclaredUrgency, r.FinalUrgency, r.Status,
                 r.Description, r.PeopleAffected, r.AddressText, r.Latitude, r.Longitude, r.CreatedAtUtc,
-                new List<RequestHistoryDto>(), null);
+                r.History.Select(h => new RequestHistoryDto(h.FromStatus, h.ToStatus, h.CreatedAtUtc, h.ChangedByUserId, h.Note)).ToList(),
+                null);
         return Task.FromResult(dto);
     }
 

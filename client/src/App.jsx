@@ -4,8 +4,16 @@ import Layout from "./components/Layout.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import MyRequestsPage from "./pages/MyRequestsPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
+import RequestDetailPage from "./pages/RequestDetailPage.jsx";
+import RequestHelpPage from "./pages/RequestHelpPage.jsx";
+import ReviewQueuePage from "./pages/ReviewQueuePage.jsx";
+
+function Restricted({ permission, children }) {
+  return <RequirePermission permission={permission}>{children}</RequirePermission>;
+}
 
 export default function App() {
   return (
@@ -15,14 +23,11 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
-          <Route
-            path="audit"
-            element={
-              <RequirePermission permission="audit.read">
-                <AuditPage />
-              </RequirePermission>
-            }
-          />
+          <Route path="help/new" element={<Restricted permission="requests.create"><RequestHelpPage /></Restricted>} />
+          <Route path="requests" element={<Restricted permission="requests.create"><MyRequestsPage /></Restricted>} />
+          <Route path="requests/:id" element={<RequestDetailPage />} />
+          <Route path="review" element={<Restricted permission="requests.review"><ReviewQueuePage /></Restricted>} />
+          <Route path="audit" element={<Restricted permission="audit.read"><AuditPage /></Restricted>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

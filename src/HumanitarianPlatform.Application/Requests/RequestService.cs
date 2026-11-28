@@ -77,8 +77,14 @@ public class RequestService
         if (detail is null || (detail.RequesterUserId != userId && !canReview))
             throw new KeyNotFoundException("Request not found.");
 
-        // The assessment is for reviewers; the person who asked for help sees only the status.
-        return canReview ? detail : detail with { Recommendation = null };
+        // The assessment and the staff's notes are for reviewers. The person who asked for help sees the status only.
+        return canReview
+            ? detail
+            : detail with
+            {
+                Recommendation = null,
+                History = detail.History.Select(entry => entry with { ByUserId = null, Note = null }).ToList()
+            };
     }
 
     public async Task<IReadOnlyList<ReviewQueueItemDto>> GetReviewQueueAsync(int take, CancellationToken ct = default)

@@ -15,3 +15,14 @@ export function getAuditEvents({ entityType, entityId, take }) {
   query.set("take", String(take ?? 50));
   return request(`/api/audit?${query.toString()}`);
 }
+
+export const submitRequest = (payload) => request("/api/requests", { method: "POST", body: payload });
+
+export const getMyRequests = () => request("/api/requests/mine");
+
+export const getRequest = (id) => request(`/api/requests/${id}`);
+
+export const getReviewQueue = () => request("/api/requests/review-queue");
+
+export const decideRecommendation = (recommendationId, payload) =>
+  request(`/api/recommendations/${recommendationId}/decision`, { method: "POST", body: payload });

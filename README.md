@@ -97,7 +97,7 @@ src/HumanitarianPlatform.Application     use cases (auth, audit) and interfaces:
 src/HumanitarianPlatform.Infrastructure  EF Core, repositories, password hashing, audit, seeding (later: AI, email, map, outbox worker)
 src/HumanitarianPlatform.Api             controllers, JWT, RBAC policies, rate limiting, Swagger, error handling
 tests/HumanitarianPlatform.Tests         xUnit tests
-client/                                  React client: sign-in, role-based menu, audit log
+client/                                  React client: sign-in, asking for help, review queue and decisions, audit log
 db/                                      schema.sql generated from migrations
 docs/                                    architecture decisions and UML diagrams
 ```

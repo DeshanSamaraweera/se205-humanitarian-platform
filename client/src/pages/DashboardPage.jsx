@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { getHealth } from "../api/index.js";
+import { Link } from "react-router-dom";
+import { getHealth, getReviewQueue } from "../api/index.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { formatRole } from "../format.js";
+import { higherUrgency } from "../labels.js";
 import { PERMISSION_LABELS } from "../permissionLabels.js";
 
 const STATUS_TEXT = {
@@ -11,8 +13,10 @@ const STATUS_TEXT = {
 };
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
+  const canReview = hasPermission("requests.review");
   const [serverState, setServerState] = useState("checking");
+  const [queue, setQueue] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -28,7 +32,23 @@ export default function DashboardPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!canReview) return undefined;
+    let cancelled = false;
+    getReviewQueue()
+      .then((items) => {
+        if (!cancelled) setQueue(items);
+      })
+      .catch(() => {
+        if (!cancelled) setQueue(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [canReview]);
+
   const firstName = user.fullName.split(" ")[0];
+  const critical = queue ? queue.filter((item) => higherUrgency(item.suggestedUrgency, item.declaredUrgency) === "Critical").length : 0;
 
   return (
     <div className="stack">
@@ -36,6 +56,41 @@ export default function DashboardPage() {
         <h1>Welcome, {firstName}</h1>
         <p>You are signed in as {user.roles.map(formatRole).join(", ")}.</p>
       </header>
+
+      {hasPermission("requests.create") && (
+        <section className="stack" aria-labelledby="need-help">
+          <h2 id="need-help">Need help?</h2>
+          <p>Tell us what is needed and follow what happens next.</p>
+          <div className="button-row">
+            <Link className="button" to="/help/new">
+              Ask for help
+            </Link>
+            <Link className="button button-quiet" to="/requests">
+              My requests
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {canReview && (
+        <section className="stack" aria-labelledby="waiting">
+          <h2 id="waiting">Waiting for review</h2>
+          {queue === null ? (
+            <p role="status">Checking the queue.</p>
+          ) : (
+            <p className="summary" role="status">
+              {queue.length === 0
+                ? "Nothing is waiting."
+                : `${queue.length} waiting${critical > 0 ? `, ${critical} critical` : ""}.`}
+            </p>
+          )}
+          <p>
+            <Link className="button" to="/review">
+              Open the review queue
+            </Link>
+          </p>
+        </section>
+      )}
 
       <section className="stack" aria-labelledby="can-do">
         <h2 id="can-do">What you can do</h2>
