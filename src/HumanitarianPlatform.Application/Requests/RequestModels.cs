@@ -12,6 +12,10 @@ public record RequestSummaryDto(Guid Id, RequestCategory Category, UrgencyLevel 
 
 public record RequestHistoryDto(RequestStatus From, RequestStatus To, DateTime AtUtc, Guid? ByUserId, string? Note);
 
+/// <summary>A row in the staff work list: an approved request on its way to being fulfilled.</summary>
+public record StaffRequestDto(Guid Id, RequestCategory Category, UrgencyLevel Urgency, RequestStatus Status,
+    string Description, int PeopleAffected, DateTime CreatedAtUtc);
+
 public record DuplicateCandidate(Guid RequestId, double Similarity);
 
 public record RecommendationDto(Guid Id, RequestCategory SuggestedCategory, UrgencyLevel SuggestedUrgency,

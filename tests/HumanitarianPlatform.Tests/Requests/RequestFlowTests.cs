@@ -311,3 +311,48 @@ public class DecisionServiceTests
             f.NewDecisionService(CaseManager).DecideAsync(Guid.NewGuid(), new DecideRecommendationDto(DecisionAction.Approved)));
     }
 }
+
+public class StaffRequestAccessTests
+{
+    private static AssistanceRequest Approve(RequestFlowFixture f, UrgencyLevel urgency, string text)
+    {
+        var request = f.AddRequest(RequestCategory.Food, urgency, text);
+        request.ChangeStatus(RequestStatus.AwaitingReview, SystemActor.Id, "Ready.");
+        request.ChangeStatus(RequestStatus.Approved, f.UserId, "Approved.");
+        return request;
+    }
+
+    [Fact]
+    public async Task An_allocator_can_read_any_request_but_does_not_get_the_assessment()
+    {
+        var f = new RequestFlowFixture();
+        var request = f.AddRequest(RequestCategory.Food, UrgencyLevel.High, "Four people need food.");
+
+        var view = await f.NewRequestServiceAs(Guid.NewGuid(), Permissions.ResourcesAllocate).GetAsync(request.Id);
+
+        Assert.Equal(request.Id, view.Id);
+        Assert.Null(view.Recommendation);
+    }
+
+    [Fact]
+    public async Task The_work_list_holds_only_requests_that_are_being_fulfilled_most_urgent_first()
+    {
+        var f = new RequestFlowFixture();
+        var medium = Approve(f, UrgencyLevel.Medium, "Medium need for food.");
+        var critical = Approve(f, UrgencyLevel.Critical, "Critical need for food.");
+        f.AddRequest(RequestCategory.Food, UrgencyLevel.Critical, "Still waiting for a decision.");
+
+        var list = await f.NewRequestServiceAs(Guid.NewGuid(), Permissions.ResourcesAllocate).ListActiveAsync(50);
+
+        Assert.Equal(new[] { critical.Id, medium.Id }, list.Select(x => x.Id).ToArray());
+    }
+
+    [Fact]
+    public async Task The_work_list_needs_a_staff_permission()
+    {
+        var f = new RequestFlowFixture();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            f.NewRequestServiceAs(Guid.NewGuid(), Permissions.RequestsCreate).ListActiveAsync(50));
+    }
+}

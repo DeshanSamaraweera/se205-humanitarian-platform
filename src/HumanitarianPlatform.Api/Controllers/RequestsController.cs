@@ -35,6 +35,13 @@ public class RequestsController : ControllerBase
         [FromQuery] int take = 50, CancellationToken ct = default)
         => Ok(await _requests.GetReviewQueueAsync(take, ct));
 
+    /// <summary>Approved requests still being worked on, most urgent first. For reviewers and allocators.</summary>
+    [HttpGet("active")]
+    [Authorize]
+    public async Task<ActionResult<IReadOnlyList<StaffRequestDto>>> Active(
+        [FromQuery] int take = 100, CancellationToken ct = default)
+        => Ok(await _requests.ListActiveAsync(take, ct));
+
     /// <summary>One request with its history. Reviewers also get the assessment.</summary>
     [HttpGet("{id:guid}")]
     [Authorize]

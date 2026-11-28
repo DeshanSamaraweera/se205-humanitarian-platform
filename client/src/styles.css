@@ -543,3 +543,12 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.messages {
+  display: grid;
+  gap: 1rem;
+}
+
+.messages h2 {
+  font-size: 1.1rem;
+}

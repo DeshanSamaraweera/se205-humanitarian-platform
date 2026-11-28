@@ -33,6 +33,25 @@ public class RequestQueries : IRequestQueries
             .ToList();
     }
 
+    public async Task<IReadOnlyList<StaffRequestDto>> ListByStatusAsync(IReadOnlyCollection<RequestStatus> statuses,
+        int take, CancellationToken ct = default)
+    {
+        var wanted = statuses.ToList(); // List.Contains translates to SQL "IN"
+        var rows = await _db.AssistanceRequests.AsNoTracking()
+            .Where(r => wanted.Contains(r.Status))
+            .Select(r => new { r.Id, r.Category, r.DeclaredUrgency, r.FinalUrgency, r.Status, r.Description,
+                r.PeopleAffected, r.CreatedAtUtc })
+            .ToListAsync(ct);
+
+        return rows
+            .Select(r => new StaffRequestDto(r.Id, r.Category, r.FinalUrgency ?? r.DeclaredUrgency, r.Status,
+                r.Description, r.PeopleAffected, r.CreatedAtUtc))
+            .OrderByDescending(r => (int)r.Urgency)
+            .ThenBy(r => r.CreatedAtUtc)
+            .Take(take)
+            .ToList();
+    }
+
     public async Task<RequestDetailDto?> GetDetailAsync(Guid requestId, CancellationToken ct = default)
     {
         var request = await _db.AssistanceRequests.AsNoTracking()

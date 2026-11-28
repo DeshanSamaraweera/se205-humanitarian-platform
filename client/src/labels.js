@@ -35,3 +35,10 @@ export const STATUS_LABELS = {
 export function higherUrgency(a, b) {
   return URGENCIES.indexOf(a) >= URGENCIES.indexOf(b) ? a : b;
 }
+
+export const ACTION_LABELS = {
+  Allocate: "Confirm allocation",
+  Dispatch: "Mark as dispatched",
+  Deliver: "Mark as delivered",
+  Close: "Close request"
+};

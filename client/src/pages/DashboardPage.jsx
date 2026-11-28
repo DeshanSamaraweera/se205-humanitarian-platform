@@ -92,6 +92,25 @@ export default function DashboardPage() {
         </section>
       )}
 
+      {hasPermission("resources.allocate") && (
+        <section className="stack" aria-labelledby="active-work">
+          <h2 id="active-work">Active work</h2>
+          <p>Approved requests that need stock, a shelter place, dispatch or delivery.</p>
+          <p>
+            <Link className="button" to="/work">
+              Open the work list
+            </Link>
+          </p>
+        </section>
+      )}
+
+      <section className="stack" aria-labelledby="messages-link">
+        <h2 id="messages-link">Messages</h2>
+        <p>
+          <Link to="/messages">See your messages</Link>
+        </p>
+      </section>
+
       <section className="stack" aria-labelledby="can-do">
         <h2 id="can-do">What you can do</h2>
         <ul className="plain-list">

@@ -4,5 +4,7 @@ export const NAV_ITEMS = [
   { to: "/help/new", label: "Ask for help", permission: "requests.create" },
   { to: "/requests", label: "My requests", permission: "requests.create" },
   { to: "/review", label: "Review queue", permission: "requests.review" },
+  { to: "/work", label: "Active work", permission: "resources.allocate" },
+  { to: "/messages", label: "Messages" },
   { to: "/audit", label: "Audit log", permission: "audit.read" }
 ];

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { getRequest } from "../api/index.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import AllocationPanel from "../components/AllocationPanel.jsx";
 import DecisionPanel from "../components/DecisionPanel.jsx";
 import UrgencyBadge from "../components/UrgencyBadge.jsx";
 import { formatDateTime, percent, shortId, snippet } from "../format.js";
@@ -13,6 +14,8 @@ export default function RequestDetailPage() {
   const { hasPermission } = useAuth();
   const canReview = hasPermission("requests.review");
   const canDecide = hasPermission("ai.decide");
+  const canAllocate = hasPermission("resources.allocate");
+  const isStaff = canReview || canAllocate;
 
   const [state, setState] = useState({ status: "loading", detail: null, error: null });
   const [notice, setNotice] = useState(
@@ -67,7 +70,11 @@ export default function RequestDetailPage() {
     };
   }, [duplicateKey]);
 
-  const backLink = canReview ? { to: "/review", label: "Back to the review queue" } : { to: "/requests", label: "Back to my requests" };
+  const backLink = canReview
+    ? { to: "/review", label: "Back to the review queue" }
+    : canAllocate
+      ? { to: "/work", label: "Back to active work" }
+      : { to: "/requests", label: "Back to my requests" };
 
   if (state.status === "loading") return <p role="status">Loading the request.</p>;
 
@@ -93,8 +100,8 @@ export default function RequestDetailPage() {
       key: `${index}-${entry.to}`,
       at: entry.atUtc,
       label: STATUS_LABELS[entry.to] ?? entry.to,
-      note: canReview ? entry.note : null,
-      by: canReview && entry.byUserId ? shortId(entry.byUserId) : null
+      note: isStaff ? entry.note : null,
+      by: isStaff && entry.byUserId ? shortId(entry.byUserId) : null
     }))
   ];
   const needsDecision = canDecide && recommendation && detail.status === "AwaitingReview" && !recommendation.isDecided;
@@ -189,6 +196,10 @@ export default function RequestDetailPage() {
             load();
           }}
         />
+      )}
+
+      {canAllocate && ["Approved", "Assigned", "InProgress", "Fulfilled"].includes(detail.status) && (
+        <AllocationPanel requestId={detail.id} status={detail.status} onChanged={load} />
       )}
 
       <section className="stack" aria-labelledby="history">

@@ -72,19 +72,37 @@ public class RequestService
     {
         var userId = _currentUser.UserId ?? throw new UnauthorizedAccessException("Sign in to see this request.");
         var canReview = _currentUser.HasPermission(Permissions.RequestsReview);
+        var canAllocate = _currentUser.HasPermission(Permissions.ResourcesAllocate);
 
         var detail = await _queries.GetDetailAsync(id, ct);
-        if (detail is null || (detail.RequesterUserId != userId && !canReview))
+        if (detail is null || (detail.RequesterUserId != userId && !canReview && !canAllocate))
             throw new KeyNotFoundException("Request not found.");
 
-        // The assessment and the staff's notes are for reviewers. The person who asked for help sees the status only.
-        return canReview
-            ? detail
-            : detail with
-            {
-                Recommendation = null,
-                History = detail.History.Select(entry => entry with { ByUserId = null, Note = null }).ToList()
-            };
+        // Reviewers see everything. Allocators see the request and its history, but not the AI assessment.
+        // The person who asked for help sees the status only.
+        if (canReview) return detail;
+        if (canAllocate) return detail with { Recommendation = null };
+
+        return detail with
+        {
+            Recommendation = null,
+            History = detail.History.Select(entry => entry with { ByUserId = null, Note = null }).ToList()
+        };
+    }
+
+    private static readonly RequestStatus[] ActiveStatuses =
+    {
+        RequestStatus.Approved, RequestStatus.Assigned, RequestStatus.InProgress, RequestStatus.Fulfilled
+    };
+
+    /// <summary>Approved requests that still need stock, dispatch, delivery or closing. For reviewers and allocators.</summary>
+    public async Task<IReadOnlyList<StaffRequestDto>> ListActiveAsync(int take, CancellationToken ct = default)
+    {
+        if (!_currentUser.HasPermission(Permissions.RequestsReview) &&
+            !_currentUser.HasPermission(Permissions.ResourcesAllocate))
+            throw new UnauthorizedAccessException("You do not have permission to see the work list.");
+
+        return await _queries.ListByStatusAsync(ActiveStatuses, Math.Clamp(take, 1, 200), ct);
     }
 
     public async Task<IReadOnlyList<ReviewQueueItemDto>> GetReviewQueueAsync(int take, CancellationToken ct = default)

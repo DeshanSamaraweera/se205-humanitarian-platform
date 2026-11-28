@@ -14,6 +14,19 @@ public class FakeRequestQueries : IRequestQueries
     public Task<IReadOnlyList<RequestSummaryDto>> ListByRequesterAsync(Guid userId, CancellationToken ct = default)
         => throw new NotSupportedException();
 
+    public Task<IReadOnlyList<StaffRequestDto>> ListByStatusAsync(IReadOnlyCollection<RequestStatus> statuses, int take,
+        CancellationToken ct = default)
+    {
+        IReadOnlyList<StaffRequestDto> rows = _requests.Items
+            .Where(r => statuses.Contains(r.Status))
+            .Select(r => new StaffRequestDto(r.Id, r.Category, r.FinalUrgency ?? r.DeclaredUrgency, r.Status,
+                r.Description, r.PeopleAffected, r.CreatedAtUtc))
+            .OrderByDescending(r => (int)r.Urgency)
+            .Take(take)
+            .ToList();
+        return Task.FromResult(rows);
+    }
+
     public Task<IReadOnlyList<ReviewQueueItemDto>> GetReviewQueueAsync(int take, CancellationToken ct = default)
         => throw new NotSupportedException();
 

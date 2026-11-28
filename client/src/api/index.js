@@ -26,3 +26,13 @@ export const getReviewQueue = () => request("/api/requests/review-queue");
 
 export const decideRecommendation = (recommendationId, payload) =>
   request(`/api/recommendations/${recommendationId}/decision`, { method: "POST", body: payload });
+
+export const getActiveRequests = () => request("/api/requests/active");
+
+export const getAllocationPlan = (id) => request(`/api/requests/${id}/allocation`);
+
+export const allocate = (id, payload) => request(`/api/requests/${id}/allocation`, { method: "POST", body: payload });
+
+export const advance = (id, step) => request(`/api/requests/${id}/advance`, { method: "POST", body: { step } });
+
+export const getMyNotifications = () => request("/api/notifications/mine");

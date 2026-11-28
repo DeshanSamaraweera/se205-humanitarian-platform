@@ -1,10 +1,12 @@
 import { Route, Routes } from "react-router-dom";
 import { RequireAuth, RequirePermission } from "./auth/guards.jsx";
 import Layout from "./components/Layout.jsx";
+import ActiveRequestsPage from "./pages/ActiveRequestsPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MyRequestsPage from "./pages/MyRequestsPage.jsx";
+import MessagesPage from "./pages/MessagesPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import RequestDetailPage from "./pages/RequestDetailPage.jsx";
@@ -27,6 +29,8 @@ export default function App() {
           <Route path="requests" element={<Restricted permission="requests.create"><MyRequestsPage /></Restricted>} />
           <Route path="requests/:id" element={<RequestDetailPage />} />
           <Route path="review" element={<Restricted permission="requests.review"><ReviewQueuePage /></Restricted>} />
+          <Route path="work" element={<Restricted permission="resources.allocate"><ActiveRequestsPage /></Restricted>} />
+          <Route path="messages" element={<MessagesPage />} />
           <Route path="audit" element={<Restricted permission="audit.read"><AuditPage /></Restricted>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
