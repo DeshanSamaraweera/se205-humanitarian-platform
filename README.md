@@ -2,7 +2,7 @@
 
 Affected people submit requests for help. An AI service (with a rule-based fallback) classifies and prioritises them, coordinators approve or override, resources and shelters are allocated, people are notified, and every step is audited.
 
-**Architecture:** modular monolith in four layers (Domain, Application, Infrastructure, Api), SQL Server through EF Core, React client in `client/` (added later). AI assessment and notifications run asynchronously through a transactional outbox and a background worker. Details: `docs/architecture-decisions.md`, `docs/class-diagram.mermaid`, `docs/sequence-golden-workflow.mermaid`.
+**Architecture:** modular monolith in four layers (Domain, Application, Infrastructure, Api), SQL Server through EF-Core, React client in `client/` (added later). AI assessment and notifications run asynchronously through a transactional outbox and a background worker. Details: `docs/architecture-decisions.md`, `docs/class-diagram.mermaid`, `docs/sequence-golden-workflow.mermaid`.
 
 ## Prerequisites
 - .NET SDK 10 (the project targets `net10.0`, set once in `Directory.Build.props`)
