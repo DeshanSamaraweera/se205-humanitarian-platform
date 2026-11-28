@@ -76,7 +76,7 @@ db/                                      schema.sql generated from migrations
 docs/                                    architecture decisions and UML diagrams
 ```
 
-## Git workflow
+## Git-workflow
 - `main` always builds and passes tests. Work on `feature/<area>-<short-name>`, open a pull request, merge after review.
 - Commit messages: imperative, prefixed `feat:`, `fix:`, `test:` or `docs:`.
 - Commit under your own name and email (`git config user.name` and `user.email`).
