@@ -82,10 +82,11 @@ public class OutboxProcessor : BackgroundService
                 .FirstOrDefault(h => h.MessageType == message.Type)
                 ?? throw new InvalidOperationException($"No handler is registered for outbox message type '{message.Type}'.");
 
-            // Marked before handling, so the handler's own SaveChanges commits the business change and the
-            // "processed" flag together. If the handler throws, nothing is saved and the message is retried.
-            message.MarkProcessed();
+            // Delivery is at least once: if the app stops between the handler finishing and this save, the message
+            // is handled again, which is safe because handlers are idempotent. If the handler throws, the message
+            // stays unprocessed and is retried with backoff.
             await handler.HandleAsync(message.PayloadJson, ct);
+            message.MarkProcessed();
             await db.SaveChangesAsync(ct);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)

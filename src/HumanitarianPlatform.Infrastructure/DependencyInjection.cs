@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using HumanitarianPlatform.Application.Abstractions;
 using HumanitarianPlatform.Application.Ai;
 using HumanitarianPlatform.Infrastructure.Ai;
+using HumanitarianPlatform.Infrastructure.Notifications;
 using HumanitarianPlatform.Infrastructure.Outbox;
 using HumanitarianPlatform.Infrastructure.Persistence;
 using HumanitarianPlatform.Infrastructure.Security;
@@ -25,6 +26,8 @@ public static class DependencyInjection
         services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRequestQueries, RequestQueries>();
+        services.AddScoped<IAllocationQueries, AllocationQueries>();
+        services.AddScoped<INotificationQueries, NotificationQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddScoped<IAuditReader, AuditReader>();
@@ -32,6 +35,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 
         AddAiProvider(services, config);
+        AddNotificationChannels(services, config);
         services.AddHostedService<OutboxProcessor>();
         return services;
     }
@@ -68,5 +72,27 @@ public static class DependencyInjection
             sp.GetRequiredService<ExternalAiProvider>(),
             sp.GetRequiredService<RuleBasedAiProvider>(),
             sp.GetRequiredService<ILogger<FallbackAiProvider>>()));
+    }
+
+    // In-app messages always work. Email is used only when a mail server is set up (Email:Host, Email:Port,
+    // Email:User, Email:Password, Email:From, Email:EnableSsl). Without one, email notifications are skipped.
+    private static void AddNotificationChannels(IServiceCollection services, IConfiguration config)
+    {
+        EmailSettings? email = null;
+        var host = config["Email:Host"];
+        if (!string.IsNullOrWhiteSpace(host))
+        {
+            email = new EmailSettings(
+                host,
+                int.TryParse(config["Email:Port"], out var port) ? port : 587,
+                config["Email:User"],
+                config["Email:Password"],
+                config["Email:From"] ?? "no-reply@aid.local",
+                !string.Equals(config["Email:EnableSsl"], "false", StringComparison.OrdinalIgnoreCase));
+        }
+
+        services.AddSingleton<INotificationChannel, InAppChannel>();
+        services.AddSingleton<INotificationChannel>(new SmtpEmailChannel(email));
+        services.AddSingleton<INotificationChannelFactory, NotificationChannelFactory>();
     }
 }

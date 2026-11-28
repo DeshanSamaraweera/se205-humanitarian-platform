@@ -82,14 +82,14 @@ classDiagram
         <<interface>>
         +Propose(context) AllocationProposal
     }
-    class MultiConstraintAllocation
-    class NearestFirstAllocation
+    class MultiConstraintAllocationStrategy
+    class NearestFirstAllocationStrategy
     class INotificationChannel {
         <<interface>>
         +SendAsync(recipient, subject, body)
     }
-    class EmailChannel
-    class SmsChannel
+    class SmtpEmailChannel
+    class InAppChannel
     class NotificationChannelFactory {
         +Create(channel) INotificationChannel
     }
@@ -128,10 +128,10 @@ classDiagram
     IAiRecommendationProvider <|.. FallbackAiProvider
     FallbackAiProvider o-- ExternalAiProvider : tries first
     FallbackAiProvider o-- RuleBasedAiProvider : falls back to
-    IAllocationStrategy <|.. MultiConstraintAllocation
-    IAllocationStrategy <|.. NearestFirstAllocation
-    INotificationChannel <|.. EmailChannel
-    INotificationChannel <|.. SmsChannel
+    IAllocationStrategy <|.. MultiConstraintAllocationStrategy
+    IAllocationStrategy <|.. NearestFirstAllocationStrategy
+    INotificationChannel <|.. SmtpEmailChannel
+    INotificationChannel <|.. InAppChannel
     NotificationChannelFactory ..> INotificationChannel : creates
     OutboxProcessor ..> OutboxMessage : polls
     OutboxProcessor ..> Notification : creates and sends

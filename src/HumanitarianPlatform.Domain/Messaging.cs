@@ -47,6 +47,12 @@ public class Notification : Entity
         SentAtUtc = DateTime.UtcNow;
     }
 
+    public void MarkSkipped(string reason)
+    {
+        Status = NotificationStatus.Skipped;
+        LastError = reason;
+    }
+
     public void MarkFailed(string error)
     {
         Status = NotificationStatus.Failed;

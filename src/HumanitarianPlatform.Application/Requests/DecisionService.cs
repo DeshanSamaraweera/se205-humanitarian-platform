@@ -1,5 +1,6 @@
 using HumanitarianPlatform.Application.Abstractions;
 using HumanitarianPlatform.Application.Common;
+using HumanitarianPlatform.Application.Notifications;
 using HumanitarianPlatform.Domain;
 using HumanitarianPlatform.Domain.Common;
 using HumanitarianPlatform.Domain.Security;
@@ -15,18 +16,20 @@ public class DecisionService
     private readonly IRepository<AiRecommendation> _recommendations;
     private readonly IRepository<AssistanceRequest> _requests;
     private readonly IRepository<HumanDecision> _decisions;
+    private readonly IRepository<OutboxMessage> _outbox;
     private readonly IRequestQueries _queries;
     private readonly ICurrentUser _currentUser;
     private readonly IAuditLogger _audit;
     private readonly IUnitOfWork _uow;
 
     public DecisionService(IRepository<AiRecommendation> recommendations, IRepository<AssistanceRequest> requests,
-        IRepository<HumanDecision> decisions, IRequestQueries queries, ICurrentUser currentUser, IAuditLogger audit,
+        IRepository<HumanDecision> decisions, IRepository<OutboxMessage> outbox, IRequestQueries queries, ICurrentUser currentUser, IAuditLogger audit,
         IUnitOfWork uow)
     {
         _recommendations = recommendations;
         _requests = requests;
         _decisions = decisions;
+        _outbox = outbox;
         _queries = queries;
         _currentUser = currentUser;
         _audit = audit;
@@ -95,6 +98,15 @@ public class DecisionService
         }
 
         await _decisions.AddAsync(new HumanDecision(recommendation.Id, dto.Action, userId, finalPayload, reason), ct);
+
+        var notifyEvent = dto.Action switch
+        {
+            DecisionAction.Rejected => RequestEvents.Rejected,
+            DecisionAction.Approved or DecisionAction.Modified =>
+                request.Status == RequestStatus.MergedDuplicate ? RequestEvents.Duplicate : RequestEvents.Approved,
+            _ => null
+        };
+        if (notifyEvent is not null) await _outbox.AddAsync(RequestEvents.Notification(request.Id, notifyEvent), ct);
 
         await _audit.LogAsync("request.decided", nameof(AssistanceRequest), request.Id.ToString(), new
         {

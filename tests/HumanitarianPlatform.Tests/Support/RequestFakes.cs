@@ -95,7 +95,7 @@ internal class RequestFlowFixture
         => new(Requests, Recommendations, Queries, ai, Audit, Uow);
 
     public DecisionService NewDecisionService(params string[] permissions)
-        => new(Recommendations, Requests, Decisions, Queries, new FakeCurrentUser(permissions) { UserId = UserId }, Audit, Uow);
+        => new(Recommendations, Requests, Decisions, Outbox, Queries, new FakeCurrentUser(permissions) { UserId = UserId }, Audit, Uow);
 
     public AssistanceRequest AddRequest(RequestCategory category, UrgencyLevel urgency, string description,
         Guid? requesterId = null)

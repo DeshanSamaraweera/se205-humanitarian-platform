@@ -81,6 +81,10 @@ Password for every demo account: `Demo@2026!`
 | GET | `/api/requests/{id}` | the person who asked, or `requests.review` |
 | GET | `/api/requests/review-queue` | `requests.review`, most urgent first |
 | POST | `/api/recommendations/{id}/decision` | `ai.decide`; critical requests also need `ai.decide.critical` |
+| GET | `/api/requests/{id}/allocation` | `resources.allocate`: what is needed, proposed and short |
+| POST | `/api/requests/{id}/allocation` | `resources.allocate`: confirm stock lines, or a shelter |
+| POST | `/api/requests/{id}/advance` | `resources.allocate`: `Dispatch`, `Deliver`, then `Close` |
+| GET | `/api/notifications/mine` | any signed-in user: their messages |
 | GET | `/api/health` | anyone |
 
 ## Try the request workflow in Swagger
@@ -90,12 +94,20 @@ Password for every demo account: `Demo@2026!`
 4. Call **POST /api/recommendations/{id}/decision** with `{"action":"Approved"}`. The request becomes `Approved`. Try `{"action":"Modified","reason":"...","urgency":"High"}` too.
 5. Sign in as `casemanager@demo.local` and try to approve a Critical request: the answer is 403, because only the emergency coordinator holds `ai.decide.critical`.
 
+## Allocation and notifications
+An approved request is allocated stock, or a shelter place for a shelter request. The proposal weighs urgency, other waiting requests, quantity and distance, and a shortage gives a partial allocation with the shortfall shown. Planning assumptions (in `NeedsCalculator`): 1 food pack per person, 3 litres of water per person, 1 medical kit for every 4 people, 1 vehicle for transport. Reserved stock becomes used when it is dispatched. Then the request is delivered and closed, and a shelter place is freed on closing.
+
+The person is told about each step: an in-app message always, and an email too when a mail server is configured. Set these with user-secrets (`Email:Host`, `Email:Port`, `Email:User`, `Email:Password`, `Email:From`, `Email:EnableSsl`). Without them email is recorded as skipped.
+
+`scripts/demo-shortage.ps1` runs a repeatable shortage scenario: three requests need more medical kits than exist, and the proposal keeps stock for the more urgent ones. Run it once on a fresh database with the API running.
+
 ## Layout
 ```
 src/HumanitarianPlatform.Domain          entities, enums, business rules, roles and permissions
 src/HumanitarianPlatform.Application     use cases (auth, audit) and interfaces: repository, strategies, events, channels
 src/HumanitarianPlatform.Infrastructure  EF Core, repositories, password hashing, audit, seeding (later: AI, email, map, outbox worker)
 src/HumanitarianPlatform.Api             controllers, JWT, RBAC policies, rate limiting, Swagger, error handling
+scripts/                                 repeatable demo scenarios
 tests/HumanitarianPlatform.Tests         xUnit tests
 client/                                  React client: sign-in, asking for help, review queue and decisions, audit log
 db/                                      schema.sql generated from migrations

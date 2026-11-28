@@ -24,14 +24,14 @@ Short records for the report's architecture-selection and rationale sections. Ea
 **Trade-off.** More moving parts and a slower path than auto-applying AI output. Privacy: send only the description text and coarse location to an external service, never names or contact details.
 
 ## ADR-4: Asynchronous work through a transactional outbox
-**Decision.** A business change and its `OutboxMessage` are saved in one transaction. `OutboxProcessor`, a background worker, picks up due messages every two seconds and hands each to its `IOutboxMessageHandler`, with exponential backoff and at most 10 attempts. It marks a message processed before calling the handler, so the handler's single save commits the business change and the flag together; if the handler fails, nothing is saved and the message is retried. Handlers are idempotent, and `Notification.DedupKey` has a unique index.
+**Decision.** A business change and its `OutboxMessage` are saved in one transaction. `OutboxProcessor`, a background worker, picks up due messages every two seconds and hands each to its `IOutboxMessageHandler`, with exponential backoff and at most 10 attempts. A message is marked processed only after its handler succeeds, so a handler may save its own progress and then fail (the notification handler does) and the message is still retried. Delivery is at least once, so every handler is idempotent: the assessment skips a request that is already assessed, and notifications carry a unique key.
 
 **Why.** The request API returns quickly, failures are retried, and nothing is lost between "saved" and "sent".
 
 **Trade-off.** Delivery is at-least-once, so handlers must tolerate repeats, and results appear slightly later.
 
 ## ADR-5: Allocation as a Strategy
-**Decision.** `IAllocationStrategy` takes urgency, quantity, candidate stock (distance, own or partner organisation) and competing demands, and returns allocation lines plus a shortfall. A shortage yields a partial allocation and a shortfall, never an exception. Reservation happens under optimistic concurrency.
+**Decision.** `IAllocationStrategy` takes urgency, the quantity still needed, candidate stock (with distance) and the other approved requests that are still waiting, and returns allocation lines plus a shortfall. `MultiConstraintAllocationStrategy` weighs four things: urgency (a critical request may use everything), competing demand (stock is kept for waiting requests that are more urgent), quantity (one location is preferred to splitting) and distance (nearest first). `NearestFirstAllocationStrategy` is the simple baseline to compare against. A shortage is not an error: the request gets a partial allocation, stays Approved, and shows what is still short. How much stock a request needs comes from written planning assumptions in `NeedsCalculator`. A household is placed together in the nearest shelter that has room for everyone. Reserving stock or shelter places uses row versions, so two coordinators cannot take the last units at once.
 
 **Why.** The multi-constraint logic is testable in isolation, and a nearest-first baseline can be compared against it in the report.
 
@@ -42,6 +42,13 @@ Short records for the report's architecture-selection and rationale sections. Ea
 
 **Trade-off.** A token stays valid until it expires, so a removed permission can take up to an hour to apply. Refresh tokens and account lockout are not implemented yet.
 
+## ADR-7: Notifications
+**Decision.** The person who asked for help is told when a request is approved, declined, combined with an earlier one, assigned, and completed. Each event goes through the outbox. `NotificationHandler` creates an in-app message and an email, each with a unique key made of the event, the request and the channel. A message that was sent is never sent again, one that failed is retried on the next attempt, and a channel that is not set up (no mail server) is recorded as skipped. Channels come from `NotificationChannelFactory`. Email goes through any SMTP server when `Email:Host` is configured.
+
+**Why.** Handling the same event twice must not notify twice, and a mail server that is down must not lose or duplicate messages.
+
+**Trade-off.** Notifications are English only for now, and an email can arrive a few seconds after the in-app message.
+
 ## Design patterns map
 | Pattern | Where | Status |
 |---|---|---|
@@ -49,7 +56,7 @@ Short records for the report's architecture-selection and rationale sections. Ea
 | Unit of Work | `IUnitOfWork`, `UnitOfWork` | done |
 | Dependency Injection | `Program.cs`, `AddInfrastructure` | done |
 | State | `AssistanceRequest.ChangeStatus` transitions | done |
-| Strategy | `IAiRecommendationProvider` (rules, OpenAI-compatible), `IAllocationStrategy` | AI providers done, allocation next |
+| Strategy | `IAiRecommendationProvider` (rules, OpenAI-compatible), `IAllocationStrategy` (multi-constraint, nearest-first) | done |
 | Decorator | `FallbackAiProvider` around the external AI provider | done |
-| Factory | `NotificationChannelFactory` | planned |
+| Factory | `NotificationChannelFactory` | done |
 | Observer / Pub-Sub | `OutboxProcessor` plus `IOutboxMessageHandler` | done |

@@ -19,6 +19,8 @@ public interface IOutboxMessageHandler
 public interface INotificationChannel
 {
     NotificationChannel Channel { get; }
+    /// <summary>False when the channel is not set up (for example no mail server), so messages are skipped, not failed.</summary>
+    bool IsAvailable { get; }
     Task SendAsync(string recipient, string subject, string body, CancellationToken ct = default);
 }
 

@@ -44,7 +44,6 @@ public record AllocationContext(
     Guid RequestId,
     UrgencyLevel Urgency,
     int QuantityNeeded,
-    bool CanUsePartnerStock,
     IReadOnlyList<AllocationCandidate> Candidates,
     IReadOnlyList<CompetingDemand> CompetingDemands);
 
