@@ -70,8 +70,8 @@ export default function AllocationPanel({ requestId, status, onChanged }) {
 
       {plan.need && (
         <p>
-          Needed: <strong>{plan.need.quantity} {plan.need.unit}</strong> of {plan.need.label.toLowerCase()} (
-          {plan.need.basis}). Already promised: {plan.need.alreadyAllocated}. Still needed: {plan.need.remaining}.
+          {plan.need.label}: <strong>{plan.need.quantity} {plan.need.unit}</strong> needed ({plan.need.basis}). Already
+          promised: {plan.need.alreadyAllocated}. Still needed: {plan.need.remaining}.
         </p>
       )}
 
