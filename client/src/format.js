@@ -53,3 +53,8 @@ export function formatMinutes(minutes) {
   const rest = total % 60;
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
+
+// 12500 -> "$12,500.00". The prototype records everything in one currency.
+export function formatMoney(value) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value ?? 0);
+}

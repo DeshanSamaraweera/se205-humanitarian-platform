@@ -8,7 +8,11 @@ import LoginPage from "./pages/LoginPage.jsx";
 import MyRequestsPage from "./pages/MyRequestsPage.jsx";
 import ManageSheltersPage from "./pages/ManageSheltersPage.jsx";
 import ManageStockPage from "./pages/ManageStockPage.jsx";
+import CampaignsPage from "./pages/CampaignsPage.jsx";
+import DonationsPage from "./pages/DonationsPage.jsx";
 import SafePlacesPage from "./pages/SafePlacesPage.jsx";
+import VolunteersPage from "./pages/VolunteersPage.jsx";
+import VolunteerTasksPage from "./pages/VolunteerTasksPage.jsx";
 import MessagesPage from "./pages/MessagesPage.jsx";
 import MetricsPage from "./pages/MetricsPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -37,6 +41,10 @@ export default function App() {
           <Route path="shelters" element={<Restricted permission="shelters.manage"><ManageSheltersPage /></Restricted>} />
           <Route path="stock" element={<Restricted permission="resources.manage"><ManageStockPage /></Restricted>} />
           <Route path="safe-places" element={<SafePlacesPage />} />
+          <Route path="volunteers" element={<Restricted permission="volunteers.manage"><VolunteersPage /></Restricted>} />
+          <Route path="volunteer-tasks" element={<Restricted permission="volunteers.manage"><VolunteerTasksPage /></Restricted>} />
+          <Route path="donations" element={<Restricted permission="donations.manage"><DonationsPage /></Restricted>} />
+          <Route path="campaigns" element={<Restricted permission="donations.manage"><CampaignsPage /></Restricted>} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="reports" element={<Restricted permission="reports.view"><MetricsPage /></Restricted>} />
           <Route path="audit" element={<Restricted permission="audit.read"><AuditPage /></Restricted>} />

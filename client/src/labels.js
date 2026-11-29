@@ -53,3 +53,34 @@ export const FACILITY_LABELS = {
   Kitchen: "Kitchen",
   Sanitation: "Toilets and washing"
 };
+
+export const SKILLS = ["FirstAid", "Driving", "Cooking", "Translation", "Logistics", "Counselling", "Construction"];
+
+export const SKILL_LABELS = {
+  FirstAid: "First aid",
+  Driving: "Driving",
+  Cooking: "Cooking",
+  Translation: "Translation",
+  Logistics: "Logistics",
+  Counselling: "Counselling",
+  Construction: "Construction"
+};
+
+export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+export const TASK_STATUS_LABELS = {
+  Open: "Open",
+  Assigned: "Waiting for an answer",
+  Accepted: "Accepted",
+  Completed: "Completed",
+  Cancelled: "Cancelled"
+};
+
+export const DONATION_CATEGORIES = ["General", "Food", "Water", "Medicine", "Shelter", "Logistics"];
+
+export const DONATION_STATUS_LABELS = {
+  Recorded: "Recorded",
+  FlaggedForReview: "Needs review",
+  Cleared: "Cleared",
+  Rejected: "Rejected"
+};

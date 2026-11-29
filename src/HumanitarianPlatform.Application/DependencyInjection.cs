@@ -3,10 +3,12 @@ using HumanitarianPlatform.Application.Allocation;
 using HumanitarianPlatform.Application.Audit;
 using HumanitarianPlatform.Application.Auth;
 using HumanitarianPlatform.Application.Notifications;
+using HumanitarianPlatform.Application.Donations;
 using HumanitarianPlatform.Application.Mapping;
 using HumanitarianPlatform.Application.Reports;
 using HumanitarianPlatform.Application.Shelters;
 using HumanitarianPlatform.Application.Stock;
+using HumanitarianPlatform.Application.Volunteers;
 using HumanitarianPlatform.Application.Requests;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,6 +29,8 @@ public static class DependencyInjection
         services.AddScoped<MetricsService>();
         services.AddScoped<ShelterService>();
         services.AddScoped<StockService>();
+        services.AddScoped<VolunteerService>();
+        services.AddScoped<DonationService>();
         services.AddSingleton<MappingState>();
         services.AddScoped<IMappingService, MappingService>();
         services.AddSingleton<IAllocationStrategy, MultiConstraintAllocationStrategy>();

@@ -26,6 +26,12 @@ public class AppDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<Volunteer> Volunteers => Set<Volunteer>();
+    public DbSet<VolunteerTask> VolunteerTasks => Set<VolunteerTask>();
+    public DbSet<Donor> Donors => Set<Donor>();
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+    public DbSet<Donation> Donations => Set<Donation>();
+    public DbSet<Expenditure> Expenditures => Set<Expenditure>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -101,6 +107,57 @@ public class AppDbContext : DbContext
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
         });
         b.Entity<OutboxMessage>().HasIndex(x => new { x.ProcessedAtUtc, x.NextAttemptAtUtc });
+
+        // Volunteers
+        b.Entity<Volunteer>(e =>
+        {
+            e.Property(x => x.FullName).HasMaxLength(120);
+            e.Property(x => x.Email).HasMaxLength(256);
+            e.Property(x => x.Phone).HasMaxLength(40);
+            e.HasOne<Organisation>().WithMany().HasForeignKey(x => x.OrganisationId);
+        });
+        b.Entity<VolunteerTask>(e =>
+        {
+            e.Property(x => x.RowVersion).IsRowVersion();
+            e.Property(x => x.Title).HasMaxLength(150);
+            e.Property(x => x.Description).HasMaxLength(2000);
+            e.Property(x => x.ResponseNote).HasMaxLength(500);
+            e.Property(x => x.CompletionNotes).HasMaxLength(1000);
+            e.Property(x => x.HoursWorked).HasPrecision(6, 2);
+            e.HasIndex(x => x.Status);
+            e.HasOne<Volunteer>().WithMany().HasForeignKey(x => x.AssignedVolunteerId);
+        });
+
+        // Donations
+        b.Entity<Donor>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(120);
+            e.Property(x => x.Email).HasMaxLength(256);
+            e.HasIndex(x => x.Email);
+        });
+        b.Entity<Campaign>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(150);
+            e.Property(x => x.Description).HasMaxLength(2000);
+            e.Property(x => x.GoalAmount).HasPrecision(18, 2);
+        });
+        b.Entity<Donation>(e =>
+        {
+            e.Property(x => x.Amount).HasPrecision(18, 2);
+            e.Property(x => x.MaterialDescription).HasMaxLength(300);
+            e.Property(x => x.FlagReason).HasMaxLength(500);
+            e.Property(x => x.ReviewNote).HasMaxLength(500);
+            e.HasIndex(x => new { x.DonorId, x.ReceivedAtUtc });
+            e.HasIndex(x => x.Status);
+            e.HasOne<Donor>().WithMany().HasForeignKey(x => x.DonorId);
+            e.HasOne<Campaign>().WithMany().HasForeignKey(x => x.CampaignId);
+        });
+        b.Entity<Expenditure>(e =>
+        {
+            e.Property(x => x.Amount).HasPrecision(18, 2);
+            e.Property(x => x.Description).HasMaxLength(300);
+            e.HasOne<Campaign>().WithMany().HasForeignKey(x => x.CampaignId);
+        });
 
         // Audit
         b.Entity<AuditEvent>(e =>

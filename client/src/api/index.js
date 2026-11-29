@@ -57,3 +57,42 @@ export const addStock = (payload) => request("/api/stock", { method: "POST", bod
 
 export const replenishStock = (id, quantity) =>
   request(`/api/stock/${id}/replenish`, { method: "POST", body: { quantity } });
+
+export const getVolunteers = () => request("/api/volunteers");
+
+export const registerVolunteer = (payload) => request("/api/volunteers", { method: "POST", body: payload });
+
+export const updateVolunteer = (id, payload) => request(`/api/volunteers/${id}`, { method: "PUT", body: payload });
+
+export const verifyVolunteer = (id) => request(`/api/volunteers/${id}/verify`, { method: "POST" });
+
+export const getVolunteerTasks = () => request("/api/volunteers/tasks");
+
+export const createVolunteerTask = (payload) => request("/api/volunteers/tasks", { method: "POST", body: payload });
+
+export const getTaskMatches = (id) => request(`/api/volunteers/tasks/${id}/matches`);
+
+export const assignTask = (id, volunteerId) =>
+  request(`/api/volunteers/tasks/${id}/assign`, { method: "POST", body: { volunteerId } });
+
+export const respondToTask = (id, accepted, note) =>
+  request(`/api/volunteers/tasks/${id}/respond`, { method: "POST", body: { accepted, note: note || null } });
+
+export const completeTask = (id, hours, notes) =>
+  request(`/api/volunteers/tasks/${id}/complete`, { method: "POST", body: { hours, notes: notes || null } });
+
+export const cancelTask = (id) => request(`/api/volunteers/tasks/${id}/cancel`, { method: "POST" });
+
+export const getDonations = () => request("/api/donations");
+
+export const recordDonation = (payload) => request("/api/donations", { method: "POST", body: payload });
+
+export const reviewDonation = (id, clear, note) =>
+  request(`/api/donations/${id}/review`, { method: "POST", body: { clear, note: note || null } });
+
+export const getDonationSummary = () => request("/api/donations/summary");
+
+export const createCampaign = (payload) => request("/api/donations/campaigns", { method: "POST", body: payload });
+
+export const addExpenditure = (campaignId, payload) =>
+  request(`/api/donations/campaigns/${campaignId}/expenditures`, { method: "POST", body: payload });

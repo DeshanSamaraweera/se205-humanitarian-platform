@@ -39,6 +39,7 @@ public class DbSeeder
         {
             await SeedDemoDataAsync(ct);
             await SeedSampleRequestsAsync(ct);
+            await SeedVolunteersAndDonationsAsync(ct);
         }
     }
 
@@ -142,6 +143,61 @@ public class DbSeeder
 
         await _db.SaveChangesAsync(ct);
         _logger.LogInformation("Seeded demo data. Sign in with any *@demo.local account, password {Password}", DemoPassword);
+    }
+
+    // A few volunteers, tasks, a campaign and donations so those screens are not empty in a demo.
+    private async Task SeedVolunteersAndDonationsAsync(CancellationToken ct)
+    {
+        if (await _db.Volunteers.AnyAsync(ct)) return;
+
+        var organisation = await _db.Organisations.FirstOrDefaultAsync(o => o.Name == "Relief Aid Network", ct);
+        var coordinator = await _db.Users.FirstOrDefaultAsync(u => u.Email == "volunteer@demo.local", ct)
+                          ?? await _db.Users.FirstOrDefaultAsync(u => u.Email == "admin@demo.local", ct);
+        if (organisation is null || coordinator is null) return;
+
+        const WeekDays Weekdays = WeekDays.Monday | WeekDays.Tuesday | WeekDays.Wednesday | WeekDays.Thursday | WeekDays.Friday;
+        const WeekDays Weekend = WeekDays.Saturday | WeekDays.Sunday;
+
+        var amara = new Volunteer(organisation.Id, "Amara Perera", "amara@example.org", "+94 77 000 0001",
+            VolunteerSkills.FirstAid | VolunteerSkills.Counselling, Weekdays, CentreLatitude + 0.005, CentreLongitude + 0.004);
+        var nimal = new Volunteer(organisation.Id, "Nimal Silva", "nimal@example.org", "+94 77 000 0002",
+            VolunteerSkills.Driving | VolunteerSkills.Logistics, Weekdays | Weekend, CentreLatitude - 0.015, CentreLongitude + 0.020);
+        var farah = new Volunteer(organisation.Id, "Farah Khan", "farah@example.org", null,
+            VolunteerSkills.Translation | VolunteerSkills.Cooking, Weekend, CentreLatitude + 0.030, CentreLongitude - 0.025);
+        var joel = new Volunteer(organisation.Id, "Joel Fernando", null, "+94 77 000 0004",
+            VolunteerSkills.Construction, Weekdays, CentreLatitude + 0.010, CentreLongitude - 0.010);
+        amara.Verify(coordinator.Id);
+        nimal.Verify(coordinator.Id);
+        farah.Verify(coordinator.Id); // Joel is left unverified on purpose, so the verify step can be shown.
+        _db.Volunteers.AddRange(amara, nimal, farah, joel);
+
+        _db.VolunteerTasks.AddRange(
+            new VolunteerTask("Deliver food packs to Community Hall A", "Collect 40 packs from the central depot and drive them to the hall.",
+                VolunteerSkills.Driving, coordinator.Id, CentreLatitude + 0.020, CentreLongitude - 0.010, null),
+            new VolunteerTask("Check on elderly residents", "Visit six households on the north road and report any medical needs.",
+                VolunteerSkills.FirstAid, coordinator.Id, CentreLatitude + 0.004, CentreLongitude + 0.006, null),
+            new VolunteerTask("Translate safety notices", "Translate the flood safety notice into Tamil and Sinhala.",
+                VolunteerSkills.Translation, coordinator.Id, null, null, null));
+
+        var campaign = new Campaign("Flood relief fund", "Food, water and shelter supplies for flood-affected families.", 50000m, null);
+        _db.Campaigns.Add(campaign);
+
+        var donorA = new Donor("Global Donor Fund", "grants@example.org");
+        var donorB = new Donor("Local Business Association", "info@example.org");
+        var donorC = new Donor("A. Wijesinghe", null);
+        _db.Donors.AddRange(donorA, donorB, donorC);
+
+        var big = new Donation(donorA.Id, campaign.Id, DonationType.Monetary, DonationCategory.General, 12000m, null, null, coordinator.Id);
+        big.Flag("Large single donation (at or above 10,000).");
+        _db.Donations.AddRange(
+            new Donation(donorA.Id, campaign.Id, DonationType.Monetary, DonationCategory.Food, 8000m, null, null, coordinator.Id),
+            new Donation(donorB.Id, campaign.Id, DonationType.Monetary, DonationCategory.Water, 2500m, null, null, coordinator.Id),
+            new Donation(donorC.Id, campaign.Id, DonationType.Material, DonationCategory.Shelter, 0m, "Tents (family size)", 12, coordinator.Id),
+            big);
+        _db.Expenditures.Add(new Expenditure(campaign.Id, DonationCategory.Food, 3000m, "Rice and dhal from the central market", coordinator.Id));
+
+        await _db.SaveChangesAsync(ct);
+        _logger.LogInformation("Seeded demo volunteers, tasks, a campaign and donations.");
     }
 
     // A few requests so the review queue is not empty. The background worker assesses them after start-up.
