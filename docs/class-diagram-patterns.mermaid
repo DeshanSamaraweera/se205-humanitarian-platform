@@ -1,0 +1,81 @@
+%% Design patterns, part 1 of 2: Repository, Unit of Work, Strategy (AI and allocation) and Decorator
+classDiagram
+    direction LR
+
+    %% ---------- Repository and unit of work ----------
+    class IRepository {
+        <<interface>>
+        +GetByIdAsync(id)
+        +ListAsync(filter)
+        +AddAsync(entity)
+    }
+    class EfRepository
+    class IUserRepository {
+        <<interface>>
+        +EmailExistsAsync(email)
+        +FindByEmailWithAccessAsync(email)
+    }
+    class UserRepository
+    class IUnitOfWork {
+        <<interface>>
+        +SaveChangesAsync()
+        +ExecuteInTransactionAsync(work)
+    }
+    class UnitOfWork
+    IRepository <|.. EfRepository
+    IRepository <|-- IUserRepository
+    IUserRepository <|.. UserRepository
+    IUnitOfWork <|.. UnitOfWork
+
+    %% ---------- AI: Strategy plus Decorator ----------
+    class IAiRecommendationProvider {
+        <<interface>>
+        +AssessAsync(input) AiAssessment
+    }
+    class RuleBasedAiProvider
+    class ExternalAiProvider
+    class FallbackAiProvider {
+        <<decorator>>
+    }
+    class AssessmentService {
+        +HandleAsync(message)
+    }
+    IAiRecommendationProvider <|.. RuleBasedAiProvider
+    IAiRecommendationProvider <|.. ExternalAiProvider
+    IAiRecommendationProvider <|.. FallbackAiProvider
+    FallbackAiProvider o-- ExternalAiProvider : primary
+    FallbackAiProvider o-- RuleBasedAiProvider : fallback
+    AssessmentService --> IAiRecommendationProvider : uses
+    AssessmentService ..> DuplicateDetector : flags duplicates
+
+    %% ---------- Allocation: Strategy ----------
+    class IAllocationStrategy {
+        <<interface>>
+        +Propose(context) AllocationProposal
+    }
+    class MultiConstraintAllocationStrategy
+    class NearestFirstAllocationStrategy
+    class AllocationService {
+        +GetPlanAsync(requestId)
+        +AllocateAsync(requestId, dto)
+        +AdvanceAsync(requestId, step)
+    }
+    IAllocationStrategy <|.. MultiConstraintAllocationStrategy
+    IAllocationStrategy <|.. NearestFirstAllocationStrategy
+    AllocationService --> IAllocationStrategy : uses
+    AllocationService ..> NeedsCalculator : how much is needed
+    AllocationService ..> ShelterPlacement : ranks shelters
+    AllocationService --> IMappingService : road distances
+
+
+    %% ---------- Rules kept apart from the database ----------
+    class VolunteerService
+    class DonationService
+    class MetricsService
+    class IMappingService {
+        <<interface>>
+    }
+    VolunteerService ..> VolunteerMatcher : ranks volunteers
+    DonationService ..> DonationScreening : flags unusual gifts
+    DonationService ..> DonationReport : transparency sums
+    MetricsService ..> IMetricsQueries : raw figures

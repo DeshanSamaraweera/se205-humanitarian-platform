@@ -1,0 +1,30 @@
+%% Use cases: citizen portal, with the services it relies on
+flowchart LR
+    citizen["Affected person"]
+
+    uc1(["Register and sign in"])
+    uc2(["Ask for help with a location"])
+    uc3(["Follow request status"])
+    uc4(["Read messages"])
+    uc5(["See open shelters"])
+
+    sv1(["Assess and score the request"])
+    sv4(["Look up address"])
+    sv3(["Notify the person"])
+
+    ai["AI service"]
+    map["Map service"]
+    mail["Mail server"]
+
+    citizen --- uc1
+    citizen --- uc2
+    citizen --- uc3
+    citizen --- uc4
+    citizen --- uc5
+
+    uc2 -. triggers .-> sv1
+    uc2 -. includes .-> sv4
+    uc3 -. includes .-> sv3
+    sv1 --- ai
+    sv4 --- map
+    sv3 --- mail

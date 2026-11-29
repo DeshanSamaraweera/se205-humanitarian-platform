@@ -1,0 +1,79 @@
+%% Domain model, part 2 of 2: volunteers and donations. Render with the Mermaid extension in VS Code, or paste into https://mermaid.live
+classDiagram
+    direction TB
+
+    %% ---------- Volunteers ----------
+    class Volunteer {
+        +string FullName
+        +VolunteerSkills Skills
+        +WeekDays AvailableDays
+        +bool IsActive
+        +bool IsVerified
+        +Verify(byUserId)
+        +UpdateProfile(...)
+    }
+    class VolunteerTask {
+        +string Title
+        +VolunteerSkills RequiredSkills
+        +VolunteerTaskStatus Status
+        +decimal HoursWorked
+        +byte[] RowVersion
+        +Assign(volunteer)
+        +RecordResponse(accepted, note)
+        +Complete(hours, notes)
+        +Cancel()
+    }
+
+    %% ---------- Donations ----------
+    class Donor {
+        +string Name
+        +string Email
+    }
+    class Campaign {
+        +string Name
+        +decimal GoalAmount
+        +bool IsActive
+    }
+    class Donation {
+        +DonationType Type
+        +DonationCategory Category
+        +decimal Amount
+        +DonationStatus Status
+        +string FlagReason
+        +Flag(reason)
+        +Review(clear, note, byUserId)
+    }
+    class Expenditure {
+        +DonationCategory Category
+        +decimal Amount
+        +string Description
+    }
+
+    class VolunteerTaskStatus {
+        <<enumeration>>
+        Open
+        Assigned
+        Accepted
+        Completed
+        Cancelled
+    }
+    class DonationStatus {
+        <<enumeration>>
+        Recorded
+        FlaggedForReview
+        Cleared
+        Rejected
+    }
+
+    %% ---------- Relationships ----------
+    class Organisation
+    class User
+    Organisation "1" --> "*" Volunteer : registers
+    Volunteer "0..1" --> "*" VolunteerTask : assigned
+    User "1" --> "*" VolunteerTask : creates
+    User "1" --> "*" Donation : records
+    Donor "1" --> "*" Donation : gives
+    Campaign "0..1" --> "*" Donation : receives
+    Campaign "1" --> "*" Expenditure : spends
+    VolunteerTask --> VolunteerTaskStatus
+    Donation --> DonationStatus

@@ -1,0 +1,71 @@
+%% Design patterns, part 2 of 2: Factory (notification channels), Observer through the outbox, and the mapping strategy with its fallback
+classDiagram
+    direction LR
+
+    %% ---------- Notifications: Factory ----------
+    class INotificationChannel {
+        <<interface>>
+        +SendAsync(recipient, subject, body)
+    }
+    class InAppChannel
+    class SmtpEmailChannel
+    class INotificationChannelFactory {
+        <<interface>>
+        +Create(channel) INotificationChannel
+    }
+    class NotificationChannelFactory
+    class NotificationHandler {
+        +HandleAsync(message)
+    }
+    INotificationChannel <|.. InAppChannel
+    INotificationChannel <|.. SmtpEmailChannel
+    INotificationChannelFactory <|.. NotificationChannelFactory
+    NotificationChannelFactory ..> INotificationChannel : creates
+    NotificationHandler --> INotificationChannelFactory : asks for a channel
+
+    %% ---------- Outbox: Observer / publish-subscribe ----------
+    class IOutboxMessageHandler {
+        <<interface>>
+        +Type string
+        +HandleAsync(message)
+    }
+    class OutboxProcessor {
+        <<BackgroundService>>
+    }
+    class RequestService {
+        +SubmitAsync(dto)
+    }
+    IOutboxMessageHandler <|.. AssessmentService
+    IOutboxMessageHandler <|.. NotificationHandler
+    OutboxProcessor --> IOutboxMessageHandler : dispatches by message type
+    OutboxProcessor ..> OutboxMessage : polls, retries with backoff
+    RequestService ..> OutboxMessage : writes in the same transaction
+
+    %% ---------- Mapping: Strategy plus fallback ----------
+    class IMappingProvider {
+        <<interface>>
+        +GeocodeAsync(address)
+        +RouteAsync(from, to)
+    }
+    class OsmMappingProvider
+    class UnavailableMappingProvider
+    class IMappingService {
+        <<interface>>
+        +GeocodeAsync(address) GeocodeOutcome
+        +RouteAsync(from, to) RouteResult
+    }
+    class MappingService {
+        <<fallback and cache>>
+    }
+    class MappingState {
+        <<singleton>>
+    }
+    IMappingProvider <|.. OsmMappingProvider
+    IMappingProvider <|.. UnavailableMappingProvider
+    IMappingService <|.. MappingService
+    MappingService --> IMappingProvider : calls
+    MappingService --> MappingState : cache and cool-down
+
+
+    class AssessmentService
+    class RequestService

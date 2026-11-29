@@ -1,0 +1,51 @@
+%% Use cases: emergency coordination, resources and shelters
+flowchart LR
+    cm["Case manager"]
+    co["Emergency coordinator"]
+    lg["Logistics manager"]
+    sh["Shelter administrator"]
+    pa["Partner officer"]
+
+    uc6(["Review queue and assessment"])
+    uc7(["Approve, change, reject or defer an AI recommendation"])
+    uc8(["Decide on a critical request"])
+    uc9(["Merge a duplicate request"])
+    uc10(["Allocate stock or a shelter place"])
+    uc11(["Dispatch, deliver and close"])
+    uc12(["Monitor active work"])
+    uc13(["Manage crisis events and areas"])
+    uc14(["Manage stock"])
+    uc15(["Manage shelters"])
+
+    sv2(["Record an audit entry"])
+    sv3(["Notify the person"])
+    sv4(["Calculate road distance"])
+    map["Map service"]
+    mail["Mail server"]
+
+    cm --- uc6
+    cm --- uc7
+    cm --- uc9
+    co --- uc6
+    co --- uc7
+    co --- uc8
+    co --- uc9
+    co --- uc10
+    co --- uc11
+    co --- uc12
+    co --- uc13
+    lg --- uc10
+    lg --- uc11
+    lg --- uc12
+    lg --- uc14
+    sh --- uc15
+    pa --- uc14
+
+    uc8 -. extends .-> uc7
+    uc7 -. includes .-> sv2
+    uc10 -. includes .-> sv2
+    uc10 -. includes .-> sv4
+    uc7 -. triggers .-> sv3
+    uc11 -. triggers .-> sv3
+    sv4 --- map
+    sv3 --- mail

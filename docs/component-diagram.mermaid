@@ -1,0 +1,59 @@
+%% Components and the way they talk to each other. Dependencies inside the server point inward: Api, Infrastructure, Application, Domain.
+flowchart TB
+    subgraph browser["Browser"]
+        spa["React client: pages, AuthContext, API client"]
+    end
+
+    subgraph server["ASP.NET Core Web API (one deployable)"]
+        direction TB
+
+        subgraph api["Api layer"]
+            ctrl["Controllers and Swagger"]
+            sec["JWT authentication, permission policies, rate limiting"]
+            err["Exception handling middleware: ProblemDetails"]
+        end
+
+        subgraph app["Application layer: use cases and ports"]
+            svc["Services: Request, Decision, Allocation, Shelter, Stock, Volunteer, Donation, Metrics, Crisis, Admin, Auth, Audit"]
+            rules["Rules: DuplicateDetector, NeedsCalculator, ShelterPlacement, VolunteerMatcher, DonationScreening, GeoMath"]
+            strat["Strategies: AI provider, allocation, mapping provider, notification channel"]
+            ports["Ports: IRepository, IUnitOfWork, IAuditLogger, ICurrentUser, query interfaces"]
+        end
+
+        subgraph dom["Domain layer"]
+            ents["Entities and business rules: request status, stock and shelter guards, task and donation states"]
+        end
+
+        subgraph infra["Infrastructure layer: adapters"]
+            ef["EF Core: DbContext, repositories, unit of work, queries"]
+            outbox["Outbox processor: background worker"]
+            adapters["Adapters: rule-based and OpenAI-compatible AI, OSM mapping, SMTP and in-app channels, BCrypt, seeder"]
+        end
+    end
+
+    db[("SQL Server")]
+
+    subgraph ext["External services (may be unavailable)"]
+        aisvc["AI service: OpenAI-compatible"]
+        mapsvc["OpenStreetMap: Nominatim and OSRM"]
+        smtp["SMTP mail server"]
+    end
+
+    spa -- "HTTPS and JSON, JWT bearer token" --> ctrl
+    ctrl --> sec
+    ctrl --> err
+    ctrl --> svc
+    svc --> rules
+    svc --> strat
+    svc --> ports
+    svc --> ents
+    rules --> ents
+    ef -. implements .-> ports
+    adapters -. implement .-> strat
+    ef -- "EF Core, retry on transient failure" --> db
+    svc -- "business change and outbox message in one transaction" --> ef
+    outbox -- "polls due messages, retries with backoff" --> ef
+    outbox -- "dispatches to handlers" --> svc
+    adapters -- "HTTP, 4 second timeout, retry, circuit breaker" --> aisvc
+    adapters -- "HTTP, 4 second timeout, retry, cache" --> mapsvc
+    adapters -- "SMTP" --> smtp

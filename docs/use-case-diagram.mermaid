@@ -1,0 +1,40 @@
+%% Use case overview: which actor uses which area of the platform. The three detailed diagrams show each area's use cases.
+flowchart LR
+    citizen["Affected person"]
+    cm["Case manager"]
+    co["Emergency coordinator"]
+    lg["Logistics manager"]
+    sh["Shelter administrator"]
+    vc["Volunteer coordinator"]
+    dn["Donor officer"]
+    pa["Partner officer"]
+    ad["System administrator"]
+
+    a1(["Citizen portal"])
+    a2(["Emergency coordination"])
+    a3(["Resources and shelters"])
+    a4(["Volunteers"])
+    a5(["Donations"])
+    a6(["Reports and audit"])
+    a7(["Administration"])
+
+    citizen --- a1
+    cm --- a2
+    co --- a2
+    lg --- a2
+    lg --- a3
+    sh --- a3
+    pa --- a3
+    vc --- a4
+    dn --- a5
+    ad --- a7
+    ad --- a2
+
+    cm --- a6
+    co --- a6
+    lg --- a6
+    sh --- a6
+    vc --- a6
+    dn --- a6
+    pa --- a6
+    ad --- a6

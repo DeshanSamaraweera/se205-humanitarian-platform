@@ -1,140 +1,190 @@
+%% Domain model, part 1 of 2: operations (identity, crisis, requests, AI governance, resources, shelters, messaging, audit). Render with the Mermaid extension in VS Code, or paste into https://mermaid.live
 classDiagram
+    direction TB
+
     class Entity {
         <<abstract>>
         +Guid Id
         +DateTime CreatedAtUtc
     }
-    class Organisation
-    class User
-    class Role
-    class Permission
-    class CrisisEvent
-    class OperationalArea
+    note for Entity "Every class except AuditEvent, UserRole and RolePermission derives from Entity"
+
+    %% ---------- Identity and organisations ----------
+    class Organisation {
+        +string Name
+        +OrganisationType Type
+        +string CountryCode
+        +bool IsActive
+    }
+    class User {
+        +string Email
+        +string FullName
+        +string PasswordHash
+        +bool IsActive
+    }
+    class Role {
+        +string Name
+    }
+    class Permission {
+        +string Name
+    }
+    class UserRole
+    class RolePermission
+
+    %% ---------- Crisis and requests ----------
+    class CrisisEvent {
+        +string Name
+        +CrisisType Type
+        +CrisisStatus Status
+        +DateTime ClosedAtUtc
+        +MoveTo(status)
+    }
+    class OperationalArea {
+        +string Name
+        +double CentreLatitude
+        +double CentreLongitude
+        +double RadiusKm
+    }
     class AssistanceRequest {
-        +RequestStatus Status
+        +RequestCategory Category
         +UrgencyLevel DeclaredUrgency
         +UrgencyLevel FinalUrgency
-        +ChangeStatus(to, byUserId)
+        +RequestStatus Status
+        +string Description
+        +int PeopleAffected
+        +double Latitude
+        +double Longitude
+        +byte[] RowVersion
+        +ChangeStatus(to, byUserId, note)
+        +SetFinalUrgency(urgency)
         +MarkDuplicateOf(originalId, byUserId)
     }
-    class RequestHistory
+    class RequestHistory {
+        +RequestStatus FromStatus
+        +RequestStatus ToStatus
+        +string Note
+    }
+
+    %% ---------- AI governance ----------
     class AiRecommendation {
         +RecommendationKind Kind
         +decimal Confidence
         +string Rationale
         +bool IsFallback
+        +string PayloadJson
     }
     class HumanDecision {
         +DecisionAction Action
         +string Reason
+        +DateTime DecidedAtUtc
     }
-    class Shelter {
-        +int Capacity
-        +int Occupancy
-        +TryAllocate(people) bool
-        +Release(people)
+
+    %% ---------- Resources and shelters ----------
+    class ResourceType {
+        +string Name
+        +ResourceCategory Category
+        +string Unit
     }
-    class ShelterAllocation
-    class ResourceType
     class ResourceInventory {
+        +string LocationName
         +int QuantityOnHand
         +int QuantityReserved
+        +int ReorderLevel
+        +byte[] RowVersion
         +TryReserve(quantity) bool
         +ConfirmDispatch(quantity)
+        +Replenish(quantity)
     }
     class ResourceAllocation {
+        +int Quantity
         +AllocationStatus Status
     }
+    class Shelter {
+        +string Name
+        +int Capacity
+        +int Occupancy
+        +ShelterFacilities Facilities
+        +bool IsActive
+        +byte[] RowVersion
+        +TryAllocate(people) bool
+        +Release(people)
+        +UpdateDetails(name, capacity, lat, lng)
+    }
+    class ShelterAllocation {
+        +int People
+    }
+
+    %% ---------- Messaging and audit ----------
     class Notification {
-        +string DedupKey
+        +NotificationChannel Channel
         +NotificationStatus Status
+        +string DedupKey
+        +string Subject
+        +string Body
     }
     class OutboxMessage {
         +string Type
+        +string PayloadJson
+        +int Attempts
         +DateTime NextAttemptAtUtc
+        +DateTime ProcessedAtUtc
     }
     class AuditEvent {
         +string Action
         +string EntityType
+        +string EntityId
+        +Guid UserId
+        +string DetailsJson
+        +DateTime OccurredAtUtc
     }
 
-    class IRepository {
-        <<interface>>
-        +GetByIdAsync(id)
-        +ListAsync(filter)
-        +AddAsync(entity)
+
+    class RequestStatus {
+        <<enumeration>>
+        Submitted
+        AwaitingReview
+        Approved
+        Assigned
+        InProgress
+        Fulfilled
+        Closed
+        Rejected
+        MergedDuplicate
     }
-    class EfRepository
-    class IUnitOfWork {
-        <<interface>>
-        +SaveChangesAsync()
-        +ExecuteInTransactionAsync(work)
-    }
-    class UnitOfWork
-    class IAiRecommendationProvider {
-        <<interface>>
-        +AssessAsync(input) AiAssessment
-    }
-    class RuleBasedAiProvider
-    class ExternalAiProvider
-    class FallbackAiProvider
-    class IAllocationStrategy {
-        <<interface>>
-        +Propose(context) AllocationProposal
-    }
-    class MultiConstraintAllocationStrategy
-    class NearestFirstAllocationStrategy
-    class INotificationChannel {
-        <<interface>>
-        +SendAsync(recipient, subject, body)
-    }
-    class SmtpEmailChannel
-    class InAppChannel
-    class NotificationChannelFactory {
-        +Create(channel) INotificationChannel
-    }
-    class OutboxProcessor {
-        <<BackgroundService>>
+    class CrisisStatus {
+        <<enumeration>>
+        Planned
+        Active
+        Stabilising
+        Closed
     }
 
-    Entity <|-- AssistanceRequest
-    Entity <|-- AiRecommendation
-    Entity <|-- Shelter
-    Entity <|-- ResourceInventory
-    Entity <|-- Notification
-
+    %% ---------- Relationships ----------
     Organisation "1" --> "*" User : employs
-    User "*" --> "*" Role : has
-    Role "*" --> "*" Permission : grants
-    CrisisEvent "1" --> "*" OperationalArea : covers
+    Organisation "1" --> "*" Shelter : runs
+    Organisation "1" --> "*" ResourceInventory : holds
+    User "1" --> "*" UserRole
+    Role "1" --> "*" UserRole
+    Role "1" --> "*" RolePermission
+    Permission "1" --> "*" RolePermission
+
+    CrisisEvent "1" --> "*" OperationalArea : divided into
     CrisisEvent "1" --> "*" AssistanceRequest : groups
+    OperationalArea "0..1" --> "*" AssistanceRequest : locates
     User "1" --> "*" AssistanceRequest : submits
     AssistanceRequest "1" --> "*" RequestHistory : records
-    AssistanceRequest "1" --> "*" AiRecommendation : receives
+    AssistanceRequest "1" --> "*" AiRecommendation : assessed by
     AiRecommendation "1" --> "*" HumanDecision : decided by
     User "1" --> "*" HumanDecision : makes
-    AssistanceRequest "1" --> "*" ShelterAllocation : placed in
-    Shelter "1" --> "*" ShelterAllocation : houses
+
     AssistanceRequest "1" --> "*" ResourceAllocation : served by
     ResourceInventory "1" --> "*" ResourceAllocation : supplies
     ResourceType "1" --> "*" ResourceInventory : stocked as
-    Organisation "1" --> "*" Shelter : runs
-    Organisation "1" --> "*" ResourceInventory : holds
+    AssistanceRequest "1" --> "*" ShelterAllocation : placed in
+    Shelter "1" --> "*" ShelterAllocation : houses
 
-    IRepository <|.. EfRepository
-    IUnitOfWork <|.. UnitOfWork
-    IAiRecommendationProvider <|.. RuleBasedAiProvider
-    IAiRecommendationProvider <|.. ExternalAiProvider
-    IAiRecommendationProvider <|.. FallbackAiProvider
-    FallbackAiProvider o-- ExternalAiProvider : tries first
-    FallbackAiProvider o-- RuleBasedAiProvider : falls back to
-    IAllocationStrategy <|.. MultiConstraintAllocationStrategy
-    IAllocationStrategy <|.. NearestFirstAllocationStrategy
-    INotificationChannel <|.. SmtpEmailChannel
-    INotificationChannel <|.. InAppChannel
-    NotificationChannelFactory ..> INotificationChannel : creates
-    OutboxProcessor ..> OutboxMessage : polls
-    OutboxProcessor ..> Notification : creates and sends
+    User "1" --> "*" Notification : receives
+    AssistanceRequest "0..1" --> "*" Notification : about
 
-    note for Entity "Base class of all entities except join tables and AuditEvent"
-    note for FallbackAiProvider "Decorator: timeout and retry, then rule-based fallback"
+    AssistanceRequest --> RequestStatus
+    CrisisEvent --> CrisisStatus

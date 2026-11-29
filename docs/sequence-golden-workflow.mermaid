@@ -7,13 +7,14 @@ sequenceDiagram
     participant Worker as Outbox worker
     participant AI as AI provider
     participant Rules as Rule-based fallback
+    participant Map as Map service
     participant Mail as Email channel
 
-    Citizen->>API: POST /api/requests (description, location)
+    Citizen->>API: POST /api/requests (category, urgency, description, location)
     API->>DB: one transaction: save request and outbox message RequestSubmitted
-    API-->>Citizen: 202 Accepted with request id
+    API-->>Citizen: 201 Created with the request id
 
-    Worker->>DB: poll unprocessed outbox messages
+    Worker->>DB: poll due outbox messages
     Worker->>AI: classify, score urgency, find duplicates (timeout and retry)
     alt AI answers in time
         AI-->>Worker: assessment
@@ -23,13 +24,20 @@ sequenceDiagram
     end
     Worker->>DB: save AiRecommendation, request becomes AwaitingReview
 
-    Coordinator->>API: GET recommendations for the request
-    Coordinator->>API: POST decision (approve, modify, reject or defer)
-    API->>DB: one transaction: HumanDecision, status change and AuditEvent
+    Coordinator->>API: GET /api/requests/review-queue
+    Coordinator->>API: POST /api/recommendations/{id}/decision (approve, modify, reject or defer)
+    API->>DB: one transaction: HumanDecision, status change, AuditEvent, outbox message
 
-    Coordinator->>API: POST allocation
-    API->>DB: reserve stock or shelter space (row version check, shortage returns a shortfall)
-    API->>DB: one transaction: allocation, Notification with unique DedupKey, outbox message
+    Coordinator->>API: GET /api/requests/{id}/allocation (the plan)
+    API->>Map: road distance to each stock location (cached, straight-line if unavailable)
+    API-->>Coordinator: proposed stock, shortfall, rationale
+    Coordinator->>API: POST /api/requests/{id}/allocation (confirm)
+    API->>DB: one transaction: reserve stock or shelter places (row version check), status Assigned, AuditEvent, outbox message
+
+    Worker->>DB: read the notification message
     Worker->>Mail: send email (skipped if this DedupKey was already sent)
     Mail-->>Citizen: your request has been assigned
     Worker->>DB: mark notification Sent
+
+    Coordinator->>API: POST /api/requests/{id}/advance (Dispatch, then Deliver, then Close)
+    API->>DB: status change and AuditEvent for each step, completed message queued

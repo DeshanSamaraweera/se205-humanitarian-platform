@@ -141,10 +141,23 @@ tests/HumanitarianPlatform.Tests         unit tests (xUnit)
 tests/HumanitarianPlatform.IntegrationTests  API and database tests (xUnit, WebApplicationFactory)
 client/                                  React client
 db/                                      schema.sql generated from the migrations
-docs/                                    architecture decisions, UML diagrams, UAT script
+docs/                                    architecture decisions, UML diagrams (sources and images), UAT script
 postman/                                 Postman collection
 scripts/                                 database setup and export, demo scenarios
 ```
+
+## Diagrams
+Sources are Mermaid text in `docs/`; ready-made images are in `docs/images/`.
+
+| Diagram | Files |
+|---|---|
+| Class diagram (domain model) | `class-diagram.mermaid`, `class-diagram-volunteers-donations.mermaid` |
+| Class diagram (design patterns) | `class-diagram-patterns.mermaid`, `class-diagram-integration.mermaid` |
+| Use cases | `use-case-diagram.mermaid` (overview), `use-case-citizen.mermaid`, `use-case-coordination.mermaid`, `use-case-management.mermaid` |
+| Components | `component-diagram.mermaid` |
+| Sequence (main workflow) | `sequence-golden-workflow.mermaid` |
+
+To change one, edit the `.mermaid` file and re-export it: `npx @mermaid-js/mermaid-cli -i docs/<name>.mermaid -o docs/images/<name>.png -s 2`, or paste it into https://mermaid.live.
 
 ## Git workflow
 - `main` always builds and passes tests. Work on `feature/<area>-<short-name>`, open a pull request, merge after review.

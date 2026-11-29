@@ -1,0 +1,36 @@
+%% Use cases: volunteers, donations, reports and administration
+flowchart LR
+    vc["Volunteer coordinator"]
+    dn["Donor officer"]
+    ad["System administrator"]
+    anyStaff["Any staff role with reports access"]
+
+    uc16(["Register and verify volunteers"])
+    uc17(["Create tasks and assign a volunteer"])
+    uc18(["Record acceptance and hours"])
+    uc19(["Record donations"])
+    uc20(["Review flagged donations"])
+    uc21(["Manage campaigns and spending"])
+    uc22(["View transparency report"])
+    uc23(["View reports"])
+    uc24(["View audit log"])
+    uc25(["Manage users and roles"])
+    uc26(["Manage organisations"])
+
+    sv2(["Record an audit entry"])
+
+    vc --- uc16
+    vc --- uc17
+    vc --- uc18
+    dn --- uc19
+    dn --- uc20
+    dn --- uc21
+    dn --- uc22
+    ad --- uc25
+    ad --- uc26
+    ad --- uc24
+    anyStaff --- uc23
+
+    uc17 -. includes .-> sv2
+    uc20 -. includes .-> sv2
+    uc25 -. includes .-> sv2
