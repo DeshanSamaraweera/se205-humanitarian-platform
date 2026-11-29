@@ -43,3 +43,13 @@ export function snippet(text, length = 120) {
 export function percent(confidence) {
   return `${Math.round(Number(confidence) * 100)}%`;
 }
+
+// 45 -> "45 min", 135 -> "2 h 15 min"
+export function formatMinutes(minutes) {
+  if (minutes == null) return "No data yet";
+  const total = Math.round(minutes);
+  if (total < 60) return `${total} min`;
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}

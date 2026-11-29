@@ -6,5 +6,6 @@ export const NAV_ITEMS = [
   { to: "/review", label: "Review queue", permission: "requests.review" },
   { to: "/work", label: "Active work", permission: "resources.allocate" },
   { to: "/messages", label: "Messages" },
+  { to: "/reports", label: "Reports", permission: "reports.view" },
   { to: "/audit", label: "Audit log", permission: "audit.read" }
 ];

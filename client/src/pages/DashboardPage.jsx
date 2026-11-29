@@ -104,6 +104,18 @@ export default function DashboardPage() {
         </section>
       )}
 
+      {hasPermission("reports.view") && (
+        <section className="stack" aria-labelledby="reports-link">
+          <h2 id="reports-link">Reports</h2>
+          <p>Unresolved cases, response time, stock use, shelter occupancy and how often people override the AI.</p>
+          <p>
+            <Link className="button" to="/reports">
+              Open the reports
+            </Link>
+          </p>
+        </section>
+      )}
+
       <section className="stack" aria-labelledby="messages-link">
         <h2 id="messages-link">Messages</h2>
         <p>

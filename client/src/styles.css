@@ -552,3 +552,31 @@ h3 {
 .messages h2 {
   font-size: 1.1rem;
 }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 1rem;
+}
+
+.stat dt {
+  font-size: 0.9rem;
+}
+
+.stat dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+progress {
+  width: 8rem;
+  vertical-align: middle;
+}

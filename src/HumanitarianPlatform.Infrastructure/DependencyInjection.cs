@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<IRequestQueries, RequestQueries>();
         services.AddScoped<IAllocationQueries, AllocationQueries>();
         services.AddScoped<INotificationQueries, NotificationQueries>();
+        services.AddScoped<IMetricsQueries, MetricsQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddScoped<IAuditReader, AuditReader>();

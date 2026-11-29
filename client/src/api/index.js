@@ -36,3 +36,5 @@ export const allocate = (id, payload) => request(`/api/requests/${id}/allocation
 export const advance = (id, step) => request(`/api/requests/${id}/advance`, { method: "POST", body: { step } });
 
 export const getMyNotifications = () => request("/api/notifications/mine");
+
+export const getMetrics = () => request("/api/metrics");
