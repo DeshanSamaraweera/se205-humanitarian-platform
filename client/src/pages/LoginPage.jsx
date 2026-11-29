@@ -38,6 +38,11 @@ export default function LoginPage() {
       <section className="auth-intro">
         <p className="brand-large">Aid Coordination</p>
         <p>Requests for help, relief stock, shelters and volunteers in one place.</p>
+        <ul className="auth-points">
+          <li>Ask for help and follow every step</li>
+          <li>Coordinators decide, with the reasons shown</li>
+          <li>Everything that happens is recorded</li>
+        </ul>
       </section>
 
       <section className="auth-panel">

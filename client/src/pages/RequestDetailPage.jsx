@@ -6,7 +6,9 @@ import AllocationPanel from "../components/AllocationPanel.jsx";
 import DecisionPanel from "../components/DecisionPanel.jsx";
 import UrgencyBadge from "../components/UrgencyBadge.jsx";
 import { formatDateTime, percent, shortId, snippet } from "../format.js";
-import { CATEGORY_LABELS, STATUS_LABELS } from "../labels.js";
+import StatusChip from "../components/StatusChip.jsx";
+import StatusTrack from "../components/StatusTrack.jsx";
+import { CATEGORY_LABELS, REQUEST_STATUS_TONE, STATUS_LABELS } from "../labels.js";
 
 export default function RequestDetailPage() {
   const { id } = useParams();
@@ -115,9 +117,12 @@ export default function RequestDetailPage() {
       <header className="page-header">
         <h1>{CATEGORY_LABELS[detail.category] ?? detail.category}</h1>
         <p className="summary">
-          <UrgencyBadge level={urgency} /> {STATUS_LABELS[detail.status] ?? detail.status}
+          <UrgencyBadge level={urgency} />{" "}
+          <StatusChip tone={REQUEST_STATUS_TONE[detail.status]}>{STATUS_LABELS[detail.status] ?? detail.status}</StatusChip>
         </p>
       </header>
+
+      <StatusTrack status={detail.status} />
 
       {notice && (
         <p className="notice notice-ok" role="status">

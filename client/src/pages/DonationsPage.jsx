@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { getDonations, getDonationSummary, recordDonation, reviewDonation } from "../api/index.js";
 import FormField from "../components/FormField.jsx";
 import { formatDateTime, formatMoney } from "../format.js";
-import { DONATION_CATEGORIES, DONATION_STATUS_LABELS } from "../labels.js";
+import StatusChip from "../components/StatusChip.jsx";
+import { DONATION_CATEGORIES, DONATION_STATUS_LABELS, DONATION_STATUS_TONE } from "../labels.js";
 
 const EMPTY = {
   donorName: "",
@@ -220,7 +221,7 @@ export default function DonationsPage() {
                   </td>
                   <td>{d.campaignName ?? "None"}</td>
                   <td>
-                    {DONATION_STATUS_LABELS[d.status] ?? d.status}
+                    <StatusChip tone={DONATION_STATUS_TONE[d.status]}>{DONATION_STATUS_LABELS[d.status] ?? d.status}</StatusChip>
                     {d.flagReason && <span className="field-hint"> {d.flagReason}</span>}
                     {d.reviewNote && <span className="field-hint"> Note: {d.reviewNote}</span>}
                   </td>

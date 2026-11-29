@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { getActiveRequests } from "../api/index.js";
 import UrgencyBadge from "../components/UrgencyBadge.jsx";
 import { formatAge, snippet } from "../format.js";
-import { CATEGORY_LABELS, STATUS_LABELS } from "../labels.js";
+import StatusChip from "../components/StatusChip.jsx";
+import { CATEGORY_LABELS, REQUEST_STATUS_TONE, STATUS_LABELS } from "../labels.js";
 
 const NEXT_STEP = {
   Approved: "Allocate",
@@ -77,7 +78,9 @@ export default function ActiveRequestsPage() {
                     <td>{CATEGORY_LABELS[item.category] ?? item.category}</td>
                     <td>{snippet(item.description, 100)}</td>
                     <td>{item.peopleAffected}</td>
-                    <td>{STATUS_LABELS[item.status] ?? item.status}</td>
+                    <td>
+                      <StatusChip tone={REQUEST_STATUS_TONE[item.status]}>{STATUS_LABELS[item.status] ?? item.status}</StatusChip>
+                    </td>
                     <td>{formatAge(item.createdAtUtc)}</td>
                     <td>
                       <Link to={`/requests/${item.id}`}>{NEXT_STEP[item.status] ?? "Open"}</Link>

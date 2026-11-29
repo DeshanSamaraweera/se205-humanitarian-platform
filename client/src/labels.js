@@ -105,3 +105,31 @@ export const CRISIS_STATUS_LABELS = {
 };
 
 export const ORGANISATION_TYPES = ["Government", "Ngo", "Donor", "Medical", "Logistics", "Other"];
+
+// Colour tone for a status chip. The words are always shown too.
+export const REQUEST_STATUS_TONE = {
+  Submitted: "neutral",
+  AwaitingReview: "warn",
+  Approved: "info",
+  Assigned: "info",
+  InProgress: "info",
+  Fulfilled: "ok",
+  Closed: "neutral",
+  Rejected: "danger",
+  MergedDuplicate: "neutral"
+};
+
+export const TASK_STATUS_TONE = {
+  Open: "neutral",
+  Assigned: "warn",
+  Accepted: "info",
+  Completed: "ok",
+  Cancelled: "neutral"
+};
+
+export const DONATION_STATUS_TONE = {
+  Recorded: "neutral",
+  FlaggedForReview: "warn",
+  Cleared: "ok",
+  Rejected: "danger"
+};

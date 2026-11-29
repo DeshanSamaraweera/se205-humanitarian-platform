@@ -10,7 +10,8 @@ import {
 } from "../api/index.js";
 import FormField from "../components/FormField.jsx";
 import { formatDateTime } from "../format.js";
-import { SKILLS, SKILL_LABELS, TASK_STATUS_LABELS } from "../labels.js";
+import StatusChip from "../components/StatusChip.jsx";
+import { SKILLS, SKILL_LABELS, TASK_STATUS_LABELS, TASK_STATUS_TONE } from "../labels.js";
 
 const EMPTY = { title: "", description: "", skills: [], latitude: "", longitude: "", dueDate: "" };
 const numberOrNull = (value) => (value === "" ? null : Number(value));
@@ -145,7 +146,9 @@ export default function VolunteerTasksPage() {
                 <tr key={task.id}>
                   <th scope="row">{task.title}</th>
                   <td>{task.requiredSkills.map((s) => SKILL_LABELS[s] ?? s).join(", ") || "No special skills"}</td>
-                  <td>{TASK_STATUS_LABELS[task.status] ?? task.status}</td>
+                  <td>
+                    <StatusChip tone={TASK_STATUS_TONE[task.status]}>{TASK_STATUS_LABELS[task.status] ?? task.status}</StatusChip>
+                  </td>
                   <td>{task.assignedVolunteerName ?? "Nobody yet"}</td>
                   <td>
                     <button type="button" className="button button-quiet" onClick={() => select(task)}>

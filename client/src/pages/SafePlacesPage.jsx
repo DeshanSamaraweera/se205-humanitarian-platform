@@ -6,6 +6,12 @@ function mapLink(shelter) {
   return `https://www.openstreetmap.org/?mlat=${shelter.latitude}&mlon=${shelter.longitude}#map=16/${shelter.latitude}/${shelter.longitude}`;
 }
 
+function levelFor(percent) {
+  if (percent >= 90) return "full";
+  if (percent >= 70) return "busy";
+  return "ok";
+}
+
 export default function SafePlacesPage() {
   const [state, setState] = useState({ status: "loading", items: [], error: null });
 
@@ -41,35 +47,41 @@ export default function SafePlacesPage() {
       {state.status === "ready" && state.items.length === 0 && <p role="status">No shelters are open right now.</p>}
 
       {state.items.length > 0 && (
-        <div className="table-wrap">
-          <table>
-            <caption>Open shelters</caption>
-            <thead>
-              <tr>
-                <th scope="col">Shelter</th>
-                <th scope="col">Free places</th>
-                <th scope="col">What it offers</th>
-                <th scope="col">Map</th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.items.map((shelter) => (
-                <tr key={shelter.id}>
-                  <th scope="row">{shelter.name}</th>
-                  <td>
-                    {shelter.available} of {shelter.capacity}
-                  </td>
-                  <td>{shelter.facilities.map((f) => FACILITY_LABELS[f] ?? f).join(", ") || "Basic shelter"}</td>
-                  <td>
-                    <a href={mapLink(shelter)} target="_blank" rel="noopener noreferrer">
-                      Open map<span className="visually-hidden"> for {shelter.name}</span>
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="shelter-grid plain-grid">
+          {state.items.map((shelter) => {
+            const percent = shelter.capacity > 0 ? Math.round((100 * (shelter.capacity - shelter.available)) / shelter.capacity) : 0;
+            return (
+              <li key={shelter.id} className="shelter-card">
+                <h2>{shelter.name}</h2>
+                <p className="shelter-free">
+                  <strong>{shelter.available}</strong> free places <span className="field-hint">of {shelter.capacity}</span>
+                </p>
+                <div className="meter" aria-hidden="true">
+                  <span style={{ width: `${percent}%` }} data-level={levelFor(percent)} />
+                </div>
+                <p className="field-hint">{percent}% full</p>
+                <p className="chips">
+                  {shelter.facilities.length === 0 ? (
+                    <span className="chip" data-tone="neutral">
+                      Basic shelter
+                    </span>
+                  ) : (
+                    shelter.facilities.map((f) => (
+                      <span key={f} className="chip" data-tone="info">
+                        {FACILITY_LABELS[f] ?? f}
+                      </span>
+                    ))
+                  )}
+                </p>
+                <p>
+                  <a href={mapLink(shelter)} target="_blank" rel="noopener noreferrer">
+                    Open map<span className="visually-hidden"> for {shelter.name}</span>
+                  </a>
+                </p>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

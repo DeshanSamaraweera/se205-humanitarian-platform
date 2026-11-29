@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { getMyRequests } from "../api/index.js";
 import UrgencyBadge from "../components/UrgencyBadge.jsx";
 import { formatDateTime, snippet } from "../format.js";
-import { CATEGORY_LABELS, STATUS_LABELS } from "../labels.js";
+import StatusChip from "../components/StatusChip.jsx";
+import { CATEGORY_LABELS, REQUEST_STATUS_TONE, STATUS_LABELS } from "../labels.js";
 
 export default function MyRequestsPage() {
   const [state, setState] = useState({ status: "loading", items: [], error: null });
@@ -68,7 +69,9 @@ export default function MyRequestsPage() {
                   <td>
                     <UrgencyBadge level={item.urgency} />
                   </td>
-                  <td>{STATUS_LABELS[item.status] ?? item.status}</td>
+                  <td>
+                    <StatusChip tone={REQUEST_STATUS_TONE[item.status]}>{STATUS_LABELS[item.status] ?? item.status}</StatusChip>
+                  </td>
                   <td>
                     <Link to={`/requests/${item.id}`}>View</Link>
                   </td>
