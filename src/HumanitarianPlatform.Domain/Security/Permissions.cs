@@ -35,18 +35,19 @@ public static class Permissions
     public const string ReportsView = "reports.view";
     public const string AuditRead = "audit.read";
     public const string UsersManage = "users.manage";
+    public const string CrisesManage = "crises.manage";
 
     // Declared before ByRole on purpose: static initialisers run in textual order.
     public static readonly string[] All =
     {
         RequestsCreate, RequestsReview, AiDecide, AiDecideCritical, ResourcesManage, ResourcesAllocate,
-        SheltersManage, VolunteersManage, DonationsManage, ReportsView, AuditRead, UsersManage
+        SheltersManage, VolunteersManage, DonationsManage, ReportsView, AuditRead, UsersManage, CrisesManage
     };
 
     public static readonly IReadOnlyDictionary<string, string[]> ByRole = new Dictionary<string, string[]>
     {
         [RoleNames.AffectedPerson]       = new[] { RequestsCreate },
-        [RoleNames.EmergencyCoordinator] = new[] { RequestsReview, AiDecide, AiDecideCritical, ResourcesAllocate, ReportsView, AuditRead },
+        [RoleNames.EmergencyCoordinator] = new[] { RequestsReview, AiDecide, AiDecideCritical, ResourcesAllocate, ReportsView, AuditRead, CrisesManage },
         [RoleNames.CaseManager]          = new[] { RequestsReview, AiDecide, ReportsView },
         [RoleNames.LogisticsManager]     = new[] { ResourcesManage, ResourcesAllocate, ReportsView },
         [RoleNames.ShelterAdministrator] = new[] { SheltersManage, ReportsView },

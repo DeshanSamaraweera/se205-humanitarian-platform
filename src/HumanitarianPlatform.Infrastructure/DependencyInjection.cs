@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<IAllocationQueries, AllocationQueries>();
         services.AddScoped<INotificationQueries, NotificationQueries>();
         services.AddScoped<IMetricsQueries, MetricsQueries>();
+        services.AddScoped<IAdminStore, AdminStore>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddScoped<IAuditReader, AuditReader>();

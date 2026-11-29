@@ -84,3 +84,24 @@ export const DONATION_STATUS_LABELS = {
   Cleared: "Cleared",
   Rejected: "Rejected"
 };
+
+export const CRISIS_TYPES = ["Flood", "Landslide", "Earthquake", "Storm", "DiseaseOutbreak", "Displacement", "Other"];
+
+export const CRISIS_TYPE_LABELS = {
+  Flood: "Flood",
+  Landslide: "Landslide",
+  Earthquake: "Earthquake",
+  Storm: "Storm",
+  DiseaseOutbreak: "Disease outbreak",
+  Displacement: "Displacement",
+  Other: "Other"
+};
+
+export const CRISIS_STATUS_LABELS = {
+  Planned: "Planned",
+  Active: "Active",
+  Stabilising: "Stabilising",
+  Closed: "Closed"
+};
+
+export const ORGANISATION_TYPES = ["Government", "Ngo", "Donor", "Medical", "Logistics", "Other"];

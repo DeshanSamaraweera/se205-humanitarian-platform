@@ -14,5 +14,8 @@ export const NAV_ITEMS = [
   { to: "/safe-places", label: "Safe places" },
   { to: "/messages", label: "Messages" },
   { to: "/reports", label: "Reports", permission: "reports.view" },
+  { to: "/crises", label: "Crisis events", permission: "crises.manage" },
+  { to: "/admin/users", label: "Users and roles", permission: "users.manage" },
+  { to: "/admin/organisations", label: "Organisations", permission: "users.manage" },
   { to: "/audit", label: "Audit log", permission: "audit.read" }
 ];

@@ -96,3 +96,27 @@ export const createCampaign = (payload) => request("/api/donations/campaigns", {
 
 export const addExpenditure = (campaignId, payload) =>
   request(`/api/donations/campaigns/${campaignId}/expenditures`, { method: "POST", body: payload });
+
+export const getAdminUsers = () => request("/api/admin/users");
+
+export const createAdminUser = (payload) => request("/api/admin/users", { method: "POST", body: payload });
+
+export const changeUserRole = (id, role) => request(`/api/admin/users/${id}/role`, { method: "PUT", body: { role } });
+
+export const setUserActive = (id, isActive) =>
+  request(`/api/admin/users/${id}/active`, { method: "PUT", body: { isActive } });
+
+export const getAdminRoles = () => request("/api/admin/roles");
+
+export const getOrganisations = () => request("/api/admin/organisations");
+
+export const createOrganisation = (payload) => request("/api/admin/organisations", { method: "POST", body: payload });
+
+export const getCrises = () => request("/api/crises");
+
+export const createCrisis = (payload) => request("/api/crises", { method: "POST", body: payload });
+
+export const changeCrisisStatus = (id, status) =>
+  request(`/api/crises/${id}/status`, { method: "PUT", body: { status } });
+
+export const addCrisisArea = (id, payload) => request(`/api/crises/${id}/areas`, { method: "POST", body: payload });

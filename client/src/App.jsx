@@ -8,7 +8,10 @@ import LoginPage from "./pages/LoginPage.jsx";
 import MyRequestsPage from "./pages/MyRequestsPage.jsx";
 import ManageSheltersPage from "./pages/ManageSheltersPage.jsx";
 import ManageStockPage from "./pages/ManageStockPage.jsx";
+import AdminUsersPage from "./pages/AdminUsersPage.jsx";
 import CampaignsPage from "./pages/CampaignsPage.jsx";
+import CrisesPage from "./pages/CrisesPage.jsx";
+import OrganisationsPage from "./pages/OrganisationsPage.jsx";
 import DonationsPage from "./pages/DonationsPage.jsx";
 import SafePlacesPage from "./pages/SafePlacesPage.jsx";
 import VolunteersPage from "./pages/VolunteersPage.jsx";
@@ -47,6 +50,9 @@ export default function App() {
           <Route path="campaigns" element={<Restricted permission="donations.manage"><CampaignsPage /></Restricted>} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="reports" element={<Restricted permission="reports.view"><MetricsPage /></Restricted>} />
+          <Route path="crises" element={<Restricted permission="crises.manage"><CrisesPage /></Restricted>} />
+          <Route path="admin/users" element={<Restricted permission="users.manage"><AdminUsersPage /></Restricted>} />
+          <Route path="admin/organisations" element={<Restricted permission="users.manage"><OrganisationsPage /></Restricted>} />
           <Route path="audit" element={<Restricted permission="audit.read"><AuditPage /></Restricted>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

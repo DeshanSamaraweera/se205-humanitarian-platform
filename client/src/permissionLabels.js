@@ -11,5 +11,6 @@ export const PERMISSION_LABELS = {
   "donations.manage": "Manage donations and campaigns",
   "reports.view": "View reports and figures",
   "audit.read": "Read the audit log",
-  "users.manage": "Manage users and roles"
+  "users.manage": "Manage users, roles and organisations",
+  "crises.manage": "Create and manage crisis events and areas"
 };
