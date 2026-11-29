@@ -42,3 +42,14 @@ export const ACTION_LABELS = {
   Deliver: "Mark as delivered",
   Close: "Close request"
 };
+
+export const FACILITIES = ["Medical", "Water", "Power", "WheelchairAccess", "Kitchen", "Sanitation"];
+
+export const FACILITY_LABELS = {
+  Medical: "Medical care",
+  Water: "Clean water",
+  Power: "Power",
+  WheelchairAccess: "Wheelchair access",
+  Kitchen: "Kitchen",
+  Sanitation: "Toilets and washing"
+};

@@ -5,6 +5,9 @@ export const NAV_ITEMS = [
   { to: "/requests", label: "My requests", permission: "requests.create" },
   { to: "/review", label: "Review queue", permission: "requests.review" },
   { to: "/work", label: "Active work", permission: "resources.allocate" },
+  { to: "/shelters", label: "Manage shelters", permission: "shelters.manage" },
+  { to: "/stock", label: "Manage stock", permission: "resources.manage" },
+  { to: "/safe-places", label: "Safe places" },
   { to: "/messages", label: "Messages" },
   { to: "/reports", label: "Reports", permission: "reports.view" },
   { to: "/audit", label: "Audit log", permission: "audit.read" }

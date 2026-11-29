@@ -26,12 +26,13 @@ public class AllocationService
     private readonly ICurrentUser _currentUser;
     private readonly IAuditLogger _audit;
     private readonly IUnitOfWork _uow;
+    private readonly IMappingService? _mapping;
 
     public AllocationService(IRepository<AssistanceRequest> requests, IRepository<ResourceInventory> inventories,
         IRepository<ResourceAllocation> allocations, IRepository<Shelter> shelters,
         IRepository<ShelterAllocation> shelterAllocations, IRepository<OutboxMessage> outbox,
         IAllocationQueries queries, IAllocationStrategy strategy, ICurrentUser currentUser, IAuditLogger audit,
-        IUnitOfWork uow)
+        IUnitOfWork uow, IMappingService? mapping = null)
     {
         _requests = requests;
         _inventories = inventories;
@@ -44,6 +45,7 @@ public class AllocationService
         _currentUser = currentUser;
         _audit = audit;
         _uow = uow;
+        _mapping = mapping;
     }
 
     public async Task<AllocationPlanDto> GetPlanAsync(Guid requestId, CancellationToken ct = default)
@@ -176,11 +178,14 @@ public class AllocationService
             var message = $"Status: {request.Status}.";
             if (request.Status == RequestStatus.Approved)
             {
+                var shelterOptions = await _queries.GetShelterOptionsAsync(ct);
                 shelterPlan = ShelterPlacement.Plan(request.PeopleAffected, request.Latitude, request.Longitude,
-                    await _queries.GetShelterOptionsAsync(ct));
+                    shelterOptions);
+                var shelterNote = "";
+                (shelterPlan, shelterNote) = await WithRoadDistancesAsync(request, shelterPlan, shelterOptions, ct);
                 message = shelterPlan.Recommended is null
                     ? $"No shelter has room for {request.PeopleAffected} people together."
-                    : $"Recommended: {shelterPlan.Recommended.Name}, room for {shelterPlan.Recommended.Available}.";
+                    : $"Recommended: {shelterPlan.Recommended.Name}, room for {shelterPlan.Recommended.Available}.{shelterNote}";
             }
 
             var shelterActions = request.Status == RequestStatus.Approved && shelterPlan?.Recommended is not null
@@ -231,10 +236,58 @@ public class AllocationService
             })
             .ToList();
 
+        var distanceNote = "";
+        if (_mapping is not null && request.Latitude is not null && request.Longitude is not null && lines.Count > 0)
+        {
+            var from = new GeoPoint(request.Latitude.Value, request.Longitude.Value);
+            int road = 0, straight = 0;
+            var withRoads = new List<StockLineDto>();
+            foreach (var line in lines)
+            {
+                var s = stock.First(x => x.InventoryId == line.InventoryId);
+                var route = await _mapping.RouteAsync(new GeoPoint(s.Latitude, s.Longitude), from, ct);
+                if (route.IsRoadRoute) road++; else straight++;
+                withRoads.Add(line with { DistanceKm = Math.Round(route.DistanceKm, 1) });
+            }
+
+            lines = withRoads;
+            distanceNote = DistanceNote(road, straight);
+        }
+
         var actions = lines.Count > 0 ? new[] { "Allocate" } : Array.Empty<string>();
         return new AllocationPlanDto(request.Id, request.Status, _strategy.Name, needDto, lines, proposal.Shortfall,
-            proposal.Rationale, null, existing, actions);
+            proposal.Rationale + distanceNote, null, existing, actions);
     }
+
+    /// <summary>Replaces straight-line distances with road distances where the map service answers.</summary>
+    private async Task<(ShelterPlanDto Plan, string Note)> WithRoadDistancesAsync(AssistanceRequest request,
+        ShelterPlanDto plan, IReadOnlyList<ShelterOption> sources, CancellationToken ct)
+    {
+        if (_mapping is null || request.Latitude is null || request.Longitude is null || plan.Options.Count == 0)
+            return (plan, "");
+
+        var from = new GeoPoint(request.Latitude.Value, request.Longitude.Value);
+        int road = 0, straight = 0;
+        var options = new List<ShelterOptionDto>();
+        foreach (var option in plan.Options)
+        {
+            var source = sources.First(x => x.ShelterId == option.ShelterId);
+            var route = await _mapping.RouteAsync(new GeoPoint(source.Latitude, source.Longitude), from, ct);
+            if (route.IsRoadRoute) road++; else straight++;
+            options.Add(option with { DistanceKm = Math.Round(route.DistanceKm, 1) });
+        }
+
+        var recommended = plan.Recommended is null ? null : options.First(o => o.ShelterId == plan.Recommended.ShelterId);
+        return (plan with { Options = options, Recommended = recommended }, DistanceNote(road, straight));
+    }
+
+    private static string DistanceNote(int road, int straight) => (road, straight) switch
+    {
+        (> 0, 0) => " Distances are by road.",
+        (0, > 0) => " Distances are straight-line because the map service could not be reached.",
+        (> 0, > 0) => " Some distances are by road and some are straight-line because the map service was unreachable for part of this plan.",
+        _ => ""
+    };
 
     private static double? DistanceTo(AssistanceRequest request, double latitude, double longitude)
         => request.Latitude is null || request.Longitude is null

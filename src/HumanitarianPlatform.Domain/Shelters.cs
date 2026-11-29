@@ -34,6 +34,20 @@ public class Shelter : Entity
 
     public int Available => Capacity - Occupancy;
 
+    /// <summary>Changes the basic details. Capacity can never drop below the people already placed.</summary>
+    public void UpdateDetails(string name, int capacity, double latitude, double longitude)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new DomainException("Shelter name is required.");
+        if (capacity <= 0) throw new DomainException("Capacity must be positive.");
+        if (capacity < Occupancy)
+            throw new DomainException($"Capacity cannot be lower than the {Occupancy} people already placed here.");
+
+        Name = name.Trim();
+        Capacity = capacity;
+        Latitude = latitude;
+        Longitude = longitude;
+    }
+
     /// <summary>Over-allocation is impossible: returns false and changes nothing if people do not fit.</summary>
     public bool TryAllocate(int people)
     {

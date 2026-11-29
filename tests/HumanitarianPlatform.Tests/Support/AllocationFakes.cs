@@ -102,6 +102,11 @@ internal class AllocationFixture : RequestFlowFixture
     public AllocationService NewAllocationService(params string[] permissions)
         => NewAllocationServiceWith(new MultiConstraintAllocationStrategy(), permissions);
 
+    public AllocationService NewAllocationServiceWithMapping(IMappingService mapping, params string[] permissions)
+        => new(Requests, Inventories, Allocations, Shelters, Placements, Outbox, AllocationQueries,
+            new MultiConstraintAllocationStrategy(), new FakeCurrentUser(permissions) { UserId = UserId }, Audit, Uow,
+            mapping);
+
     public AllocationService NewAllocationServiceWith(IAllocationStrategy strategy, params string[] permissions)
         => new(Requests, Inventories, Allocations, Shelters, Placements, Outbox, AllocationQueries, strategy,
             new FakeCurrentUser(permissions) { UserId = UserId }, Audit, Uow);

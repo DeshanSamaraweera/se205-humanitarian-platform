@@ -6,6 +6,9 @@ import AuditPage from "./pages/AuditPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MyRequestsPage from "./pages/MyRequestsPage.jsx";
+import ManageSheltersPage from "./pages/ManageSheltersPage.jsx";
+import ManageStockPage from "./pages/ManageStockPage.jsx";
+import SafePlacesPage from "./pages/SafePlacesPage.jsx";
 import MessagesPage from "./pages/MessagesPage.jsx";
 import MetricsPage from "./pages/MetricsPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -31,6 +34,9 @@ export default function App() {
           <Route path="requests/:id" element={<RequestDetailPage />} />
           <Route path="review" element={<Restricted permission="requests.review"><ReviewQueuePage /></Restricted>} />
           <Route path="work" element={<Restricted permission="resources.allocate"><ActiveRequestsPage /></Restricted>} />
+          <Route path="shelters" element={<Restricted permission="shelters.manage"><ManageSheltersPage /></Restricted>} />
+          <Route path="stock" element={<Restricted permission="resources.manage"><ManageStockPage /></Restricted>} />
+          <Route path="safe-places" element={<SafePlacesPage />} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="reports" element={<Restricted permission="reports.view"><MetricsPage /></Restricted>} />
           <Route path="audit" element={<Restricted permission="audit.read"><AuditPage /></Restricted>} />

@@ -38,6 +38,27 @@ export default function RequestHelpPage() {
     );
   }
 
+  async function findAddressOnMap() {
+    if (form.addressText.trim().length < 3) {
+      setLocationMessage("Type your address first, then choose \"Find this address on the map\".");
+      return;
+    }
+    setLocationMessage("Looking up the address.");
+    try {
+      const result = await api.geocodeAddress(form.addressText.trim());
+      if (!result.serviceAvailable) {
+        setLocationMessage("The map service isn't available right now. Use your current location, or send the request with the address only.");
+      } else if (!result.found) {
+        setLocationMessage("We couldn't find that address. Add the town or district, or use your current location.");
+      } else {
+        setLocation({ latitude: result.latitude, longitude: result.longitude });
+        setLocationMessage(`Location found: ${result.displayName}.`);
+      }
+    } catch (err) {
+      setLocationMessage(err.message || "We couldn't look up the address. Try again.");
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setBusy(true);
@@ -145,6 +166,9 @@ export default function RequestHelpPage() {
         />
 
         <div className="stack">
+          <button type="button" className="button button-quiet" onClick={findAddressOnMap}>
+            Find this address on the map
+          </button>
           <button type="button" className="button button-quiet" onClick={addMyLocation}>
             Use my current location
           </button>

@@ -38,3 +38,22 @@ export const advance = (id, step) => request(`/api/requests/${id}/advance`, { me
 export const getMyNotifications = () => request("/api/notifications/mine");
 
 export const getMetrics = () => request("/api/metrics");
+
+export const geocodeAddress = (q) => request(`/api/maps/geocode?q=${encodeURIComponent(q)}`);
+
+export const getShelters = () => request("/api/shelters");
+
+export const getPublicShelters = () => request("/api/shelters/public");
+
+export const createShelter = (payload) => request("/api/shelters", { method: "POST", body: payload });
+
+export const updateShelter = (id, payload) => request(`/api/shelters/${id}`, { method: "PUT", body: payload });
+
+export const getStock = () => request("/api/stock");
+
+export const getResourceTypes = () => request("/api/stock/resource-types");
+
+export const addStock = (payload) => request("/api/stock", { method: "POST", body: payload });
+
+export const replenishStock = (id, quantity) =>
+  request(`/api/stock/${id}/replenish`, { method: "POST", body: { quantity } });

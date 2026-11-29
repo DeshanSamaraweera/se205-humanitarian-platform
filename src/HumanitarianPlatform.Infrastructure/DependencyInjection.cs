@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using HumanitarianPlatform.Application.Abstractions;
 using HumanitarianPlatform.Application.Ai;
 using HumanitarianPlatform.Infrastructure.Ai;
+using HumanitarianPlatform.Infrastructure.Mapping;
 using HumanitarianPlatform.Infrastructure.Notifications;
 using HumanitarianPlatform.Infrastructure.Outbox;
 using HumanitarianPlatform.Infrastructure.Persistence;
@@ -36,6 +37,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 
         AddAiProvider(services, config);
+        AddMappingProvider(services, config);
         AddNotificationChannels(services, config);
         services.AddHostedService<OutboxProcessor>();
         return services;
@@ -73,6 +75,30 @@ public static class DependencyInjection
             sp.GetRequiredService<ExternalAiProvider>(),
             sp.GetRequiredService<RuleBasedAiProvider>(),
             sp.GetRequiredService<ILogger<FallbackAiProvider>>()));
+    }
+
+    // OpenStreetMap services by default. Set Mapping:Provider to "None" to switch the provider off and see the
+    // straight-line fallback; Mapping:GeocodeUrl, Mapping:RouteUrl and Mapping:UserAgent can be overridden.
+    private static void AddMappingProvider(IServiceCollection services, IConfiguration config)
+    {
+        if (string.Equals(config["Mapping:Provider"], "None", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<IMappingProvider, UnavailableMappingProvider>();
+            return;
+        }
+
+        services.AddSingleton(new MappingSettings(
+            config["Mapping:GeocodeUrl"] ?? "https://nominatim.openstreetmap.org",
+            config["Mapping:RouteUrl"] ?? "https://router.project-osrm.org",
+            config["Mapping:UserAgent"] ?? "SE205-HumanitarianPlatform/1.0 (university coursework)"));
+
+        // Short timeouts and one retry: a slow map service must not hold up a coordinator's screen.
+        services.AddHttpClient<IMappingProvider, OsmMappingProvider>().AddStandardResilienceHandler(options =>
+        {
+            options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(4);
+            options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(12);
+            options.Retry.MaxRetryAttempts = 1;
+        });
     }
 
     // In-app messages always work. Email is used only when a mail server is set up (Email:Host, Email:Port,
